@@ -208,3 +208,17 @@ eyespeak/
 - **Website HTTPS chính thức (Cloudflare Pages):** https://eyespeak.pages.dev
 - **Bản triển khai (Deployment Snapshot):** https://0238f0c4.eyespeak.pages.dev
 - **Ghi chú kỹ thuật:** Website chạy trên giao thức HTTPS chính thức của Cloudflare Pages, đảm bảo trình duyệt cho phép bật **Webcam thật (WebGazer.js)** và **Web Speech API tiếng Việt** trực tiếp trên mọi máy tính.
+
+---
+
+## Hotfix 5.1 — Khắc phục lỗi khởi động Webcam khi bấm "Hiệu chuẩn 9 điểm" trên bản HTTPS
+
+- **Thời gian:** 2026-12-12, 00:50 – 00:53 (UTC+7)
+- **Nguyên nhân gốc rễ phát hiện:**
+  1. Hàm `webgazer.setVideoViewerSize(140, 105)` được gọi **trước** `await webgazer.begin()` trong `src/services/webgazerManager.ts`. Do phần tử DOM `#webgazerVideoFeed` chỉ được WebGazer tạo bên trong `begin()`, lệnh gọi sớm gây ra `TypeError` và rơi vào nhánh báo lỗi khởi động camera.
+  2. Gọi `getUserMedia()` dò trước rồi dừng ngay lập tức trước khi `webgazer.begin()` mở camera lần 2 dễ gây tranh chấp khóa thiết bị trên driver webcam laptop Windows.
+- **Cách khắc phục:**
+  - Chuyển toàn bộ thao tác `setVideoViewerSize(140, 105)` sang **sau** `await wg.begin()` (kèm kiểm tra tồn tại phần tử `#webgazerVideoFeed` và `try/catch` an toàn).
+  - Loại bỏ bước gọi `getUserMedia()` trùng lặp, chỉ để `webgazer.begin()` mở camera duy nhất 1 lần (kèm kiểm tra `navigator.permissions` nếu trình duyệt đang chặn quyền Camera).
+  - Bổ sung hiển thị chi tiết mã lỗi kỹ thuật nếu phát sinh lỗi ngoài dự kiến để chẩn đoán nhanh.
+- **Kết quả:** `npm run build` sạch 0 lỗi, đã deploy lại lên **https://eyespeak.pages.dev** và cập nhật nhánh `main` trên GitHub.

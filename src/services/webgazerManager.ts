@@ -77,8 +77,9 @@ function mapCameraError(err: unknown): CameraErrorInfo {
 
   return {
     code: 'unknown',
-    message:
-      'Không thể khởi động cảm biến ánh mắt từ Webcam. Vui lòng kiểm tra camera hoặc chuyển sang Chế độ Demo (Chuột).',
+    message: errMsg
+      ? `Không thể khởi động cảm biến ánh mắt (${errName || 'Lỗi kỹ thuật'}: ${errMsg}). Vui lòng thử lại hoặc dùng Chế độ Demo (Chuột).`
+      : 'Không thể khởi động cảm biến ánh mắt từ Webcam. Vui lòng kiểm tra camera hoặc chuyển sang Chế độ Demo (Chuột).',
   };
 }
 
@@ -199,10 +200,16 @@ class WebGazerManager {
     document.body.classList.toggle('hide-webgazer-preview', !this.previewVisible);
     const wg = window.webgazer;
     if (wg && this.initialized) {
-      wg.showVideoPreview(this.previewVisible);
-      wg.showFaceOverlay(this.previewVisible);
-      wg.showFaceFeedbackBox(this.previewVisible);
-      wg.setVideoViewerSize?.(PREVIEW_WIDTH, PREVIEW_HEIGHT);
+      try {
+        wg.showVideoPreview(this.previewVisible);
+        wg.showFaceOverlay(this.previewVisible);
+        wg.showFaceFeedbackBox(this.previewVisible);
+        if (document.getElementById('webgazerVideoFeed')) {
+          wg.setVideoViewerSize?.(PREVIEW_WIDTH, PREVIEW_HEIGHT);
+        }
+      } catch {
+        // CSS rules in index.css already guarantee 140x105px rounded preview
+      }
     }
   }
 
@@ -228,7 +235,7 @@ class WebGazerManager {
 
     this.startPromise = (async () => {
       try {
-        // 1. Pre-check camera availability & permission explicitly so error messaging is crystal clear
+        // 1. Check browser mediaDevices support (requires HTTPS or localhost)
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           this.emitState({
             state: 'error',
@@ -242,12 +249,28 @@ class WebGazerManager {
           return false;
         }
 
-        // Verify permission before loading WebGazer stream, then immediately release probe track
-        const probeStream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
-          audio: false,
-        });
-        probeStream.getTracks().forEach((track) => track.stop());
+        // Check if camera permission is already explicitly blocked in browser settings
+        try {
+          if (navigator.permissions?.query) {
+            const perm = await navigator.permissions.query({
+              name: 'camera' as PermissionName,
+            });
+            if (perm.state === 'denied') {
+              this.emitState({
+                state: 'error',
+                faceDetected: false,
+                error: {
+                  code: 'permission_denied',
+                  message:
+                    'Trình duyệt đang chặn quyền Camera cho trang này. Hãy bấm biểu tượng ổ khóa trên thanh địa chỉ → Cho phép Camera rồi tải lại trang.',
+                },
+              });
+              return false;
+            }
+          }
+        } catch {
+          // Some browsers do not support querying 'camera' permission; continue normally
+        }
 
         // 2. Ensure WebGazer CDN script is ready
         let wg: WebGazerAPI;
@@ -266,15 +289,20 @@ class WebGazerManager {
           return false;
         }
 
-        // 3. Configure WebGazer cleanly (single instance, no default red dot, no stray mouse training)
-        wg.saveDataAcrossSessions(false);
-        wg.setRegression('ridge');
-        wg.applyKalmanFilter?.(true);
-        wg.showPredictionPoints(false);
-        wg.showVideoPreview(this.previewVisible);
-        wg.showFaceOverlay(this.previewVisible);
-        wg.showFaceFeedbackBox(this.previewVisible);
-        wg.setVideoViewerSize?.(PREVIEW_WIDTH, PREVIEW_HEIGHT);
+        // 3. Configure WebGazer safely BEFORE begin()
+        // NOTE: Do NOT call setVideoViewerSize() before begin() — WebGazer creates
+        // #webgazerVideoFeed DOM nodes only during begin(), calling it early throws TypeError!
+        try {
+          wg.saveDataAcrossSessions?.(false);
+          wg.setRegression?.('ridge');
+          wg.applyKalmanFilter?.(true);
+          wg.showPredictionPoints?.(false);
+          wg.showVideoPreview?.(this.previewVisible);
+          wg.showFaceOverlay?.(this.previewVisible);
+          wg.showFaceFeedbackBox?.(this.previewVisible);
+        } catch {
+          // Safe guard for minor WebGazer CDN version differences
+        }
 
         wg.setGazeListener((data: WebGazerData | null) => {
           if (!data) return;
@@ -303,13 +331,19 @@ class WebGazerManager {
           }
         });
 
+        // 4. Open webcam ONCE directly inside WebGazer (avoid double getUserMedia hardware lock race)
         await wg.begin();
 
-        // Remove default document click/mousemove listeners so ONLY intentional 9-point
-        // calibration points train the regression model cleanly.
-        wg.removeMouseEventListeners?.();
-        wg.showPredictionPoints(false);
-        wg.setVideoViewerSize?.(PREVIEW_WIDTH, PREVIEW_HEIGHT);
+        // 5. Post-begin configuration (now video DOM elements exist safely)
+        try {
+          wg.removeMouseEventListeners?.();
+          wg.showPredictionPoints?.(false);
+          if (document.getElementById('webgazerVideoFeed')) {
+            wg.setVideoViewerSize?.(PREVIEW_WIDTH, PREVIEW_HEIGHT);
+          }
+        } catch {
+          // CSS overrides in index.css guarantee 140x105px preview styling
+        }
 
         this.initialized = true;
         this.applyPreviewVisibility();
@@ -318,6 +352,7 @@ class WebGazerManager {
 
         return true;
       } catch (err) {
+        console.error('[EyeSpeak AI] WebGazer startup failed:', err);
         this.emitState({
           state: 'error',
           faceDetected: false,
