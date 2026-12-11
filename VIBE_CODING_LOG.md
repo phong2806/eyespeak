@@ -198,3 +198,13 @@ eyespeak/
 - **Lệnh kiểm tra:** `npm run build` (`tsc -b && vite build`)
 - **Kết quả:** **Thành công 100%**, `0` lỗi TypeScript, đóng gói `1.646 modules` trong `3.48s` (`dist/assets/index-*.css` 71.30 kB, `dist/assets/index-*.js` 354.59 kB).
 - Toàn bộ các tính năng từ Vòng 1 đến Vòng 4 (Hero, WebGazer Singleton, Hiệu chuẩn 9 điểm + Validation 2.5s, Smart Gaze, Bàn phím tiếng Việt bằng mắt, Ngăn kéo Số liệu thực nghiệm & Xuất CSV) hoạt động ổn định và sẵn sàng trình diễn / deploy Cloudflare Pages.
+
+---
+
+## Minh chứng Triển khai Chính thức (GitHub & Cloudflare Pages HTTPS)
+
+- **Thời gian triển khai:** 2026-12-12, 00:44 (UTC+7)
+- **GitHub Repository:** https://github.com/phong2806/eyespeak (nhánh `main`)
+- **Website HTTPS chính thức (Cloudflare Pages):** https://eyespeak.pages.dev
+- **Bản triển khai (Deployment Snapshot):** https://0238f0c4.eyespeak.pages.dev
+- **Ghi chú kỹ thuật:** Website chạy trên giao thức HTTPS chính thức của Cloudflare Pages, đảm bảo trình duyệt cho phép bật **Webcam thật (WebGazer.js)** và **Web Speech API tiếng Việt** trực tiếp trên mọi máy tính.
