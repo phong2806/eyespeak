@@ -222,3 +222,17 @@ eyespeak/
   - Loại bỏ bước gọi `getUserMedia()` trùng lặp, chỉ để `webgazer.begin()` mở camera duy nhất 1 lần (kèm kiểm tra `navigator.permissions` nếu trình duyệt đang chặn quyền Camera).
   - Bổ sung hiển thị chi tiết mã lỗi kỹ thuật nếu phát sinh lỗi ngoài dự kiến để chẩn đoán nhanh.
 - **Kết quả:** `npm run build` sạch 0 lỗi, đã deploy lại lên **https://eyespeak.pages.dev** và cập nhật nhánh `main` trên GitHub.
+
+---
+
+## Hotfix 5.2 — Khắc phục lỗi `TypeError: t is not a function` (MediaPipe FaceMesh WASM path) trên Cloudflare Pages
+
+- **Thời gian:** 2026-12-12, 01:05 – 01:09 (UTC+7)
+- **Hiện tượng:** Webcam đã bật và hiển thị khung preview góc dưới phải, nhưng ngay sau đó hiện lỗi `TypeError: t is not a function`.
+- **Nguyên nhân gốc rễ (kiểm tra trực tiếp mã nguồn `webgazer.js`):**
+  - Bản `https://webgazer.cs.brown.edu/webgazer.js` đặt mặc định `webgazer.params.faceMeshSolutionPath = "./mediapipe/face_mesh"` (đường dẫn tương đối).
+  - Khi chạy trên domain riêng (`https://eyespeak.pages.dev`), trình duyệt tải `./mediapipe/face_mesh/face_mesh_solution_packed_assets_loader.js` không tồn tại trên static host, khiến MediaPipe WASM loader không khởi tạo được factory function và báo `TypeError: t is not a function`.
+- **Cách khắc phục:**
+  - Cấu hình `webgazer.params.faceMeshSolutionPath = "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh"` (đã xác thực toàn bộ 4 file WASM/assets trả về HTTP 200 kèm `Access-Control-Allow-Origin: *`) trước khi gọi `webgazer.begin()`.
+  - Cấu hình sẵn `videoViewerWidth = 140` và `videoViewerHeight = 105` trong `webgazer.params` để khung `faceFeedbackBox` căn giữa chuẩn xác trong ô preview `140×105px` ngay từ khung hình đầu tiên.
+- **Kết quả:** `npm run build` sạch 0 lỗi, đã deploy lại lên **https://eyespeak.pages.dev** và cập nhật GitHub `main`.

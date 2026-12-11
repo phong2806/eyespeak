@@ -32,6 +32,7 @@ type GazeSampleListener = (point: GazePoint) => void;
 const FACE_LOSS_TIMEOUT_MS = 2600;
 const PREVIEW_WIDTH = 140;
 const PREVIEW_HEIGHT = 105;
+const MEDIAPIPE_FACE_MESH_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh';
 
 function mapCameraError(err: unknown): CameraErrorInfo {
   const errName =
@@ -290,9 +291,22 @@ class WebGazerManager {
         }
 
         // 3. Configure WebGazer safely BEFORE begin()
-        // NOTE: Do NOT call setVideoViewerSize() before begin() — WebGazer creates
-        // #webgazerVideoFeed DOM nodes only during begin(), calling it early throws TypeError!
+        // CRITICAL: WebGazer CDN defaults `faceMeshSolutionPath` to relative `./mediapipe/face_mesh`,
+        // which does not exist on static hosts like Cloudflare Pages (causing MediaPipe WASM loader
+        // to fail with "TypeError: t is not a function"). Point it to jsDelivr CDN with CORS=*.
+        // Also configure 140x105 viewer dimensions via params so the face feedback box centers cleanly.
         try {
+          if (wg.params) {
+            wg.params.faceMeshSolutionPath = MEDIAPIPE_FACE_MESH_CDN;
+            wg.params.videoViewerWidth = PREVIEW_WIDTH;
+            wg.params.videoViewerHeight = PREVIEW_HEIGHT;
+          }
+          // Clean up any orphaned container from a previous interrupted startup attempt
+          const staleContainer = document.getElementById('webgazerVideoContainer');
+          if (staleContainer && !this.initialized) {
+            staleContainer.remove();
+          }
+
           wg.saveDataAcrossSessions?.(false);
           wg.setRegression?.('ridge');
           wg.applyKalmanFilter?.(true);

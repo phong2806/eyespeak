@@ -4,6 +4,12 @@ export interface WebGazerData {
 }
 
 export interface WebGazerAPI {
+  params?: {
+    faceMeshSolutionPath?: string;
+    videoViewerWidth?: number;
+    videoViewerHeight?: number;
+    [key: string]: unknown;
+  };
   setRegression: (name: string) => WebGazerAPI;
   setTracker?: (name: string) => WebGazerAPI;
   setGazeListener: (
