@@ -1,0 +1,57 @@
+import type { PhraseItem } from '../types';
+
+export const COMMUNICATION_PHRASES: PhraseItem[] = [
+  {
+    id: 'water',
+    label: 'Uống nước',
+    spokenText: 'Tôi muốn uống nước.',
+    subtitle: 'Nhu cầu cơ bản',
+    accent: 'blue',
+    icon: 'water',
+    priority: true,
+  },
+  {
+    id: 'pain',
+    label: 'Tôi bị đau',
+    spokenText: 'Tôi đang cảm thấy bị đau, hãy giúp tôi.',
+    subtitle: 'Cảnh báo sức khỏe',
+    accent: 'rose',
+    icon: 'pain',
+    priority: true,
+  },
+  {
+    id: 'help',
+    label: 'Cần giúp đỡ',
+    spokenText: 'Tôi đang cần sự giúp đỡ ngay.',
+    subtitle: 'Hỗ trợ khẩn cấp',
+    accent: 'amber',
+    icon: 'help',
+    priority: true,
+  },
+  {
+    id: 'hungry',
+    label: 'Tôi đói',
+    spokenText: 'Tôi cảm thấy đói, tôi muốn ăn.',
+    subtitle: 'Dinh dưỡng',
+    accent: 'emerald',
+    icon: 'hungry',
+  },
+  {
+    id: 'family',
+    label: 'Gọi người thân',
+    spokenText: 'Xin hãy gọi người thân giúp tôi.',
+    subtitle: 'Kết nối gia đình',
+    accent: 'indigo',
+    icon: 'family',
+    priority: true,
+  },
+  {
+    id: 'keyboard',
+    label: 'Bàn phím',
+    spokenText: '',
+    subtitle: 'Soạn câu tiếng Việt',
+    accent: 'cyan',
+    icon: 'keyboard',
+    isKeyboard: true,
+  },
+];

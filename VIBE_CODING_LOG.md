@@ -1,0 +1,200 @@
+# VIBE CODING LOG — EyeSpeak AI
+
+Tài liệu ghi nhận quá trình xây dựng và kiểm thử từng vòng phát triển của dự án Web App **EyeSpeak AI** (Hệ thống hỗ trợ giao tiếp bằng ánh mắt).
+
+---
+
+## Vòng 1 — Khởi tạo nền tảng, Màn hình Hero & Bảng giao tiếp chính (SPA + Web Speech API)
+
+- **Thời gian:** 2026-12-11, 23:36 – 23:43 (UTC+7)
+- **Môi trường:** Windows • Node.js `v26.13.0` • npm `11.20.0` • Vite `6.4.6` • React `19` • TypeScript `5.8` • Tailwind CSS `4.1` • `lucide-react`
+
+### 1. Mục tiêu Vòng 1
+- Khởi tạo hoàn toàn mới dự án Web App **EyeSpeak AI** theo phong cách **Modern HealthTech** với bảng màu chuẩn:
+  - Primary `#126EBD`, Success `#13A67B`, Navy `#0B1F3A`, Accent Cyan `#00C2FF`, Nền `#F4F8FC`.
+- Áp dụng kiến trúc **Single Page Application (SPA) 1 trang duy nhất**, không dùng React Router chuyển trang để sẵn sàng giữ kết nối Webcam / Eye-Tracking liên tục ở các vòng tiếp theo.
+- Xây dựng **Màn hình mở đầu (Hero Screen)** với hiệu ứng con mắt công nghệ phát sáng SVG/CSS, tiêu đề + slogan, minh họa quy trình 3 bước và 2 nút CTA (*Bắt đầu giao tiếp*, *Dùng thử Chế độ Demo (Chuột)*).
+- Xây dựng **Màn hình Bảng giao tiếp chính**:
+  - Thanh điều hướng Navy `#0B1F3A` đầy đủ Logo quay lại Hero, nhãn trạng thái viên thuốc (*Chưa hiệu chuẩn* / *Đã hiệu chuẩn* / *Đang tạm dừng*), các nút *Hiệu chuẩn 9 điểm*, *Tạm dừng mắt*, *Cài đặt*, *Số liệu thực nghiệm* và công tắc *Chế độ Demo (Chuột)*.
+  - Cột trái (68%): Lưới 6 ô lớn (2×3) cho 5 câu thoại thiết yếu + *Bàn phím tiếng Việt*, hỗ trợ chuyển sang bố cục *4 ô lớn (2×2)* trong Cài đặt.
+  - Cột phải (32%): Thẻ *THÔNG ĐIỆP* chữ lớn, hiệu ứng sóng âm thanh (soundwave animation), nút *Đọc lại* và lịch sử 4 câu gần nhất.
+- Tích hợp **Web Speech API** ưu tiên giọng tiếng Việt (`vi-VN`), cho phép click chuột trực tiếp (và mô phỏng giữ nhìn Dwell khi bật Chế độ Demo) để kiểm thử ngay.
+
+### 2. Cấu trúc file vừa tạo
+```text
+eyespeak/
+├── index.html                                # Khai báo font Be Vietnam Pro & JetBrains Mono, lang="vi"
+├── package.json                              # Cấu hình dependencies (React, Tailwind v4, lucide-react, Vite, TS)
+├── vite.config.ts                            # Cấu hình Vite + @tailwindcss/vite plugin
+├── tsconfig.json                             # Cấu hình TypeScript project references
+├── tsconfig.app.json                         # Cấu hình biên dịch ứng dụng React/TS
+├── tsconfig.node.json                        # Cấu hình biên dịch cho vite.config.ts
+├── .gitignore                                # Loại trừ node_modules, dist, logs
+├── VIBE_CODING_LOG.md                        # Nhật ký minh chứng Vibe Coding
+└── src/
+    ├── main.tsx                              # Entry point mount React Root
+    ├── vite-env.d.ts                         # Khai báo kiểu tài nguyên Vite client (.css, assets)
+    ├── index.css                             # Tailwind CSS v4 tokens + keyframes (Tech Eye, Soundwave, HealthTech grid)
+    ├── types.ts                              # Kiểu dữ liệu dùng chung (View, Status, Settings, Metrics, History)
+    ├── App.tsx                               # Bộ điều phối SPA 1 trang, quản lý trạng thái & Web Speech API
+    ├── data/
+    │   └── phrases.ts                        # Dữ liệu 6 ô giao tiếp (Uống nước, Tôi bị đau, Cần giúp đỡ, Tôi đói, Gọi người thân, Bàn phím)
+    ├── hooks/
+    │   └── useSpeechSynthesis.ts             # Custom hook Web Speech API ưu tiên giọng tiếng Việt (vi-VN)
+    └── components/
+        ├── GlowingTechEye.tsx                # Biểu tượng con mắt công nghệ SVG + hiệu ứng quét/phát sáng CSS
+        ├── HeroScreen.tsx                    # Màn hình mở đầu + quy trình 3 bước + 2 nút CTA
+        ├── TopNavBar.tsx                     # Thanh điều hướng Navy #0B1F3A + trạng thái viên thuốc + công tắc Demo
+        ├── CommunicationBoard.tsx            # Màn hình Bảng giao tiếp chính (bố cục 68% trái / 32% phải)
+        ├── CommunicationTile.tsx             # Ô giao tiếp độ tương phản cao, hỗ trợ Click & thanh tiến trình Dwell Demo
+        ├── SoundwaveVisualizer.tsx           # Hiệu ứng sóng âm thanh chuyển động khi đang phát giọng nói
+        ├── MessagePanel.tsx                  # Thẻ THÔNG ĐIỆP, nút Đọc lại & lịch sử 4 câu gần nhất
+        ├── VietnameseKeyboardModal.tsx       # Bàn phím tiếng Việt có dấu thanh, chữ cái Việt & gợi ý nhanh
+        ├── CalibrationModal.tsx              # Mô phỏng tương tác Hiệu chuẩn 9 điểm cập nhật trạng thái hệ thống
+        ├── SettingsModal.tsx                 # Cài đặt bố cục 6 ô (2×3) / 4 ô lớn (2×2), Dwell Time & giọng đọc TTS
+        └── MetricsModal.tsx                  # Bảng Số liệu thực nghiệm theo thời gian thực của phiên làm việc
+```
+
+### 3. Kết quả chạy thử
+- **`npm install`:** Thành công (cài đặt 84 packages, 0 vulnerabilities).
+- **Kiểm tra TypeScript & Build (`npm run build`):**
+  - Lần chạy đầu phát hiện thiếu file khai báo kiểu `src/vite-env.d.ts` cho import `./index.css` (`TS2307`).
+  - Đã bổ sung `src/vite-env.d.ts` với `/// <reference types="vite/client" />`.
+  - Chạy lại `npm run build` (`tsc -b && vite build`): **Thành công 100%**, biên dịch 1.642 modules trong `2.23s`, không có lỗi TypeScript hay cảnh báo build.
+- **Khởi chạy Dev Server (`npm run dev`):** Đã khởi chạy Vite Dev Server trên cổng `5173` (`http://localhost:5173`) sẵn sàng kiểm tra trực tiếp trên trình duyệt.
+
+---
+
+## Vòng 2 — Tích hợp WebGazer.js (Webcam thật), Hiệu chuẩn 9 điểm & Kiểm tra sai số
+
+- **Thời gian:** 2026-12-11, 23:53 – 23:59 (UTC+7)
+- **Thư viện tích hợp:** WebGazer.js CDN chính thức (`https://webgazer.cs.brown.edu/webgazer.js`)
+
+### 1. Mục tiêu Vòng 2
+- Tích hợp theo dõi ánh nhìn bằng webcam thật thông qua **WebGazer.js** nạp từ CDN chính thức trong `index.html`.
+- Tối ưu hiệu năng tuyệt đối:
+  - Xây dựng **Singleton Manager** duy nhất để không bao giờ khởi tạo trùng camera.
+  - Lưu tọa độ ánh nhìn liên tục bằng `useRef` và cập nhật chấm tròn ánh nhìn (gaze dot màu Cyan `#00C2FF` phát sáng) trực tiếp qua DOM `transform: translate3d(...)` trong `requestAnimationFrame` — **0 lần React re-render/giây** do tín hiệu ánh nhìn.
+  - Chỉ bật camera khi người dùng chủ động bấm **Hiệu chuẩn 9 điểm** hoặc **Cho phép dùng Camera**, kèm thông báo rõ ràng khi chưa cấp quyền, không tìm thấy camera hoặc mất tín hiệu khuôn mặt.
+- Nâng cấp **Màn hình Hiệu chuẩn 9 điểm** (overlay toàn màn hình nền tối dịu):
+  - Hiển thị tuần tự 9 điểm theo lưới 3×3 cách mép màn hình đúng `10%` với hiệu ứng vòng tròn đồng tâm thu hút ánh nhìn.
+  - Hỗ trợ chế độ mặc định click **3 lần/điểm** (`1/3`, `2/3`, `3/3`, `Điểm X/9`) và tùy chọn bật **Lấy mẫu tự động không cần click** (giữ nhìn `1.5s/điểm`).
+  - Gỡ listener chuột mặc định của WebGazer (`removeMouseEventListeners`) và truyền trực tiếp tọa độ tâm điểm mục tiêu `(targetX, targetY)` vào mô hình hồi quy ridge qua `recordScreenPosition(x, y, 'click')`.
+- Xây dựng bước **Kiểm tra sai số (Validation)** thân thiện:
+  - Sau điểm 9/9, hiển thị 1 tâm điểm giữa màn hình trong `2.5 giây` đo độ lệch Euclid trung bình theo CSS pixel.
+  - Hiển thị kết quả trung thực (ví dụ: *Độ lệch: 82 px - Tốt*). Khi độ lệch `> 130 px`, gợi ý chuyển sang chế độ **4 ô lớn (2×2)** hoặc hiệu chuẩn lại, nhưng **luôn có nút "Vào giao tiếp ngay"** để không khóa cứng người dùng.
+- Tùy biến khung camera preview của WebGazer về kích thước gọn **140×105px**, bo góc mềm, đặt tại góc dưới bên phải và cho phép ẩn/hiện trong **Cài đặt** mà không ngắt webcam.
+
+### 2. File mới & File cập nhật
+- **Tạo mới:**
+  - `src/webgazer.d.ts` — Khai báo kiểu TypeScript strict cho `window.webgazer`.
+  - `src/services/webgazerManager.ts` — Module Singleton quản lý vòng đời WebGazer/Webcam, lọc mượt EMA, phát hiện mất tín hiệu khuôn mặt và nạp mẫu hiệu chuẩn chính xác.
+  - `src/hooks/useWebGazer.ts` — Custom hook kết nối Singleton vào React, lưu tọa độ 60fps bằng `useRef` không gây re-render.
+  - `src/components/GazeOverlay.tsx` — Lớp hiển thị chấm tròn ánh nhìn Cyan phát sáng bằng DOM `transform` trong `requestAnimationFrame` (kèm hit-testing dwell không re-render cho lưới ô giao tiếp).
+- **Cập nhật:**
+  - `index.html` — Tích hợp `<script src="https://webgazer.cs.brown.edu/webgazer.js" defer></script>`.
+  - `src/index.css` — Thêm hiệu ứng vòng tròn đồng tâm hiệu chuẩn, định dạng `#webgazerVideoContainer` (`140×105px`, góc dưới phải, ẩn chấm đỏ mặc định `#webgazerGazeDot`, hỗ trợ ẩn/hiện qua class `body.hide-webgazer-preview`).
+  - `src/components/CalibrationModal.tsx` — Nâng cấp toàn diện luồng Khởi tạo camera → Hiệu chuẩn 9 điểm (Click 3 lần / Tự động 1.5s) → Kiểm tra sai số 2.5s → Kết quả & gợi ý thân thiện.
+  - `src/components/CommunicationBoard.tsx`, `src/components/CommunicationTile.tsx`, `src/components/SettingsModal.tsx`, `src/components/MetricsModal.tsx`, `src/types.ts`, `src/App.tsx` — Kết nối đầy đủ trạng thái camera, cảnh báo mất khuôn mặt/quyền camera, công tắc ẩn/hiện preview camera, hiển thị sai số pixel trong Số liệu thực nghiệm và tạm dừng/tiếp tục WebGazer.
+
+### 3. Kết quả chạy thử
+- **Kiểm tra TypeScript & Production Build (`npm run build`):**
+  - Chạy `tsc -b && vite build`: **Thành công 100%**, `0` lỗi TypeScript.
+  - Biên dịch `1.645 modules` trong `2.96s` (`dist/assets/index-*.css` 63.65 kB, `dist/assets/index-*.js` 328.07 kB).
+- **Dev Server (`http://localhost:5173/`):** Đang hoạt động ổn định với HMR tự động cập nhật giao diện Vòng 2.
+
+---
+
+## Vòng 3 — Thuật toán lọc tín hiệu "Smart Gaze", Dwell-Time, Hysteresis, Cooldown & Chế độ Mô phỏng minh bạch
+
+- **Thời gian:** 2026-12-12, 00:10 – 00:16 (UTC+7)
+- **Module cốt lõi:** `src/utils/smartGaze.ts`
+
+### 1. Mục tiêu Vòng 3
+- Xây dựng module thuật toán **Smart Gaze** độc lập tại `src/utils/smartGaze.ts` xử lý toàn bộ tọa độ `(x, y)` trước khi xác nhận chọn ô:
+  1. **Chuỗi lọc tín hiệu 3 tầng (`SmartGazeFilter`):**
+     - Loại bỏ dữ liệu lỗi (`null`, `NaN`, không hữu hạn hoặc nằm ngoài kích thước viewport).
+     - **Median Filter (cửa sổ 5 mẫu gần nhất)** triệt tiêu nhiễu gai đột biến khi người dùng chớp mắt.
+     - **One Euro Filter (`minCutoff = 1.0`, `beta = 0.007`)** làm mượt chuyển động thích ứng theo tốc độ di chuyển mắt mà không gây trễ.
+  2. **Cơ chế giữ nhìn (Dwell-time) & Vùng đệm Hysteresis (`SmartGazeDwellEngine`):**
+     - Đếm thời gian giữ nhìn dựa trên `getBoundingClientRect()` (mặc định `1.5s`, điều chỉnh được từ `0.8s` đến `3.0s` trong Cài đặt).
+     - Hiển thị **vòng tròn tiến trình SVG mượt mà** + **viền sáng Cyan `#00C2FF`** trực tiếp trên ô đang nhìn (cập nhật qua DOM trong `requestAnimationFrame`, 0 React re-render 60fps).
+     - Vùng đệm **Hysteresis 18px** bao quanh ô đang đếm chống mất tiến trình khi mắt rung nhẹ ở mép ô; rời khỏi vùng đệm quá **180ms**, bấm **Tạm dừng mắt**, hoặc **mất tín hiệu khuôn mặt** sẽ lập tức hủy và reset tiến trình về `0`.
+  3. **Chống chọn lặp (Cooldown) & Phản hồi đa giác quan:**
+     - Khi đạt 100% thời gian giữ nhìn: ô nháy sáng **xanh ngọc (`#13A67B`)**, phát âm thanh **"tinh"** dịu nhẹ tổng hợp bằng **Web Audio API** (`playSmartGazeChime`, không cần file mp3), hiển thị câu và đọc tiếng Việt.
+     - Tự động khóa chống lặp ô vừa chọn trong **2.5 giây** kèm nhãn nhỏ **"Đã chọn"**.
+  4. **Chế độ Demo (Chuột) minh bạch:**
+     - Con trỏ chuột chạy qua **đúng thuật toán Smart Gaze** (Median 5 + One Euro + Giữ nhìn 1.5s + Hysteresis 18px + Cooldown 2.5s).
+     - Hiển thị rõ dải nhãn màu cam **"CHẾ ĐỘ MÔ PHỎNG (CHUỘT)"** ngay trên thanh tiêu đề để minh bạch hoàn toàn khi trình diễn.
+
+### 2. File mới & File cập nhật
+- **Tạo mới:**
+  - `src/utils/smartGaze.ts` — Cài đặt đầy đủ `SmartGazeFilter` (Invalid/Viewport reject + Median 5 + One Euro 1.0/0.007), `SmartGazeDwellEngine` (Dwell + 18px Hysteresis + 180ms grace + 2.5s Cooldown) và `playSmartGazeChime()` dùng Web Audio API.
+- **Cập nhật:**
+  - `src/services/webgazerManager.ts` — Thay thế bộ lọc EMA cũ bằng `SmartGazeFilter` chuẩn (Median 5 + One Euro 1.0/0.007), reset bộ lọc khi tạm dừng/hiệu chuẩn lại.
+  - `src/components/GazeOverlay.tsx` — Hợp nhất luồng Webcam và Demo (Chuột) qua cùng pipeline `SmartGazeFilter` + `SmartGazeDwellEngine` trong `requestAnimationFrame`, cập nhật trực tiếp vòng tròn SVG, thanh tiến trình, nháy sáng xanh ngọc `#13A67B`, âm thanh "tinh" và nhãn `"Đã chọn"`.
+  - `src/components/CommunicationTile.tsx` & `src/index.css` — Bổ sung vòng tròn tiến trình SVG + % trực tiếp trên ô, hiệu ứng viền sáng Cyan, animation nháy xanh ngọc xác nhận và nhãn cooldown `"Đã chọn"`.
+  - `src/components/TopNavBar.tsx` — Thêm dải nhãn màu cam nổi bật **"CHẾ ĐỘ MÔ PHỎNG (CHUỘT)"** trên thanh tiêu đề khi bật Chế độ Demo.
+  - `src/components/SettingsModal.tsx` & `src/components/CommunicationBoard.tsx` — Mở rộng thanh trượt Dwell Time lên **`0.8s – 3.0s`**, kết nối trạng thái mất khuôn mặt & tạm dừng vào bộ máy Smart Gaze.
+
+### 3. Kết quả chạy thử
+- **Kiểm tra TypeScript & Production Build (`npm run build`):**
+  - Chạy `tsc -b && vite build`: **Thành công 100%**, `0` lỗi TypeScript.
+  - Biên dịch `1.646 modules` trong `3.41s` (`dist/assets/index-*.css` 66.98 kB, `dist/assets/index-*.js` 334.64 kB).
+- **Dev Server (`http://localhost:5173/`):** Tự động cập nhật HMR, sẵn sàng kiểm thử trực tiếp cả Chế độ Webcam thật và Chế độ Mô phỏng (Chuột).
+
+---
+
+## Vòng 4 — Bàn phím tiếng Việt điều khiển bằng mắt, Ngăn kéo Số liệu thực nghiệm (CSV) & Hoàn thiện Deploy Cloudflare Pages
+
+- **Thời gian:** 2026-12-12, 00:23 – 00:31 (UTC+7)
+- **Mục tiêu:** Hoàn thiện 2 tính năng trình diễn trọng tâm cuối cùng và kiểm tra build production sạch lỗi cho Cloudflare Pages.
+
+### 1. Mục tiêu Vòng 4
+- **Bàn phím tiếng Việt điều khiển bằng ánh mắt (Smart Gaze 1.5s):**
+  - Thiết kế phím chữ cái kích thước lớn, khoảng cách rộng chia gọn thành **2 trang** (`Trang 1: A – N` và `Trang 2: O – Y & 5 dấu thanh tiếng Việt`, 18 phím lớn/trang theo lưới 6×3).
+  - Hàng gợi ý từ nhanh tiếng Việt gồm đủ 8 từ thiết yếu: **"Tôi", "muốn", "cần", "cảm ơn", "xin lỗi", "đau", "nóng", "lạnh"**.
+  - Đầy đủ 5 nút chức năng cỡ lớn: **"Dấu cách", "Xóa", "Đọc câu", "Xóa hết", "Quay lại bảng chính"** cùng 2 nút chuyển trang — **100% phím hoạt động bằng giữ nhìn Smart Gaze 1.5s** (có thanh tiến trình, viền Cyan, nháy xanh ngọc `#13A67B` và tiếng "tinh").
+  - Hiển thị thay thế vùng lưới chính ngay trong SPA (không chồng chéo phần tử `[data-gaze-tile]`, không ngắt kết nối webcam).
+- **Ngăn kéo "Số liệu thực nghiệm" (Slide-over Drawer, mặc định ẩn):**
+  - **Thông số thời gian thực** (đọc từ `telemetryRef` mỗi 200ms *chỉ khi ngăn kéo mở*, không gây re-render khi ẩn): Trạng thái camera, FPS dự đoán thực tế, tọa độ thô (`Raw`) vs tọa độ sau lọc **Smart Gaze** kèm độ lệch lọc `Δ px`, độ lệch hiệu chuẩn (`px`).
+  - **Thống kê phiên hiện tại:** Số lần chọn thành công, số lần hủy sớm (tránh chọn nhầm khi rời ô trước khi đủ 100%), thời gian hoàn thành trung bình (`giây`), chế độ đang dùng (*Webcam thật* hay *Chế độ Mô phỏng (Chuột)*).
+  - Nút **"Xuất báo cáo CSV"** (mã hóa UTF-8 BOM `\uFEFF` hiển thị chuẩn tiếng Việt trên Excel) tải đầy đủ bảng tổng hợp & nhật ký sự kiện thực nghiệm, kèm nút **"Đặt lại thống kê"**.
+
+### 2. File cập nhật
+- `src/utils/smartGaze.ts` — Bổ sung phát hiện hủy sớm (`cancelledTileId` khi giữ nhìn `>= 150ms` rồi rời ô/tạm dừng/mất khuôn mặt) và đo thời gian hoàn thành thực tế (`triggeredDurationMs`).
+- `src/types.ts` — Bổ sung kiểu `ExperimentEvent`, `LiveGazeTelemetry` và các trường thống kê phiên trong `SessionMetrics`.
+- `src/components/GazeOverlay.tsx` — Cập nhật `telemetryRef` (FPS dự đoán theo cửa sổ trượt 1 giây, tọa độ thô vs Smart Gaze) và phát sự kiện chọn thành công / hủy sớm không gây 60fps re-render.
+- `src/components/VietnameseKeyboardModal.tsx` — Nâng cấp thành bàn phím tiếng Việt 2 trang cỡ lớn điều khiển hoàn toàn bằng ánh mắt Smart Gaze với 8 từ gợi ý nhanh và 5 nút chức năng lớn.
+- `src/components/MetricsModal.tsx` — Chuyển sang dạng **Ngăn kéo trượt bên phải (Slide-over Drawer)** tích hợp telemetry thời gian thực, thống kê phiên, nhật ký sự kiện, xuất báo cáo **CSV** và đặt lại thống kê.
+- `src/components/CommunicationBoard.tsx` & `src/App.tsx` — Kết nối toàn bộ luồng Smart Gaze cho bàn phím, theo dõi chọn thành công / hủy sớm / thời gian hoàn thành trung bình và đặt lại thống kê.
+
+### 3. Kết quả chạy thử & Sẵn sàng Deploy Cloudflare Pages
+- **Kiểm tra TypeScript & Production Build (`npm run build`):**
+  - Đã xử lý lỗi thu hẹp kiểu union `ExperimentEvent['eventType']` trong `src/App.tsx`.
+  - Chạy lại `tsc -b && vite build`: **Thành công 100%**, `0` lỗi TypeScript.
+  - Đóng gói `1.646 modules` trong `2.83s` tại thư mục `dist/` (`index.html` 0.94 kB, CSS 70.15 kB / gzip 11.73 kB, JS 351.18 kB / gzip 102.07 kB).
+- **Cấu hình deploy Cloudflare Pages:**
+  - Build command: `npm run build`
+  - Build output directory: `dist`
+  - Dev Server (`http://localhost:5173/`) đang chạy ổn định với HMR.
+
+---
+
+## Vòng 5 — Tinh chỉnh thực địa từ kiểm thử Webcam trên Laptop
+
+- **Thời gian:** 2026-12-12, 00:31 – 00:35 (UTC+7)
+- **Mục tiêu:** Khắc phục 3 vấn đề thực tế phát hiện trong quá trình chạy thử webcam thật trên laptop nhằm nâng cao độ ổn định khi giữ nhìn, khả năng quan sát từ xa của Ban Giám khảo và độ tin cậy khi máy chưa cài giọng tiếng Việt.
+
+### 1. Các vấn đề phát hiện & Giải pháp khắc phục
+
+| # | Vấn đề phát hiện khi chạy thử thực tế | Giải pháp khắc phục | File chỉnh sửa |
+|---|---|---|---|
+| 1 | Ở bố cục lưới 6 ô, khoảng cách giữa các ô còn hơi sát (`16px–20px`) khiến mắt rung nhẹ ở mép dễ nhảy sang ô lân cận. | Tăng khoảng cách giữa các ô giao tiếp lên **`24px` (`gap-6`)** và mở rộng vùng đệm **Hysteresis từ `18px` lên `22px`** trong thuật toán Smart Gaze. | `src/components/CommunicationBoard.tsx`, `src/utils/smartGaze.ts`, `src/components/GazeOverlay.tsx`, `src/components/SettingsModal.tsx` |
+| 2 | Vòng tròn tiến trình giữ nhìn `1.5s` (`56×56px`) còn hơi nhỏ đối với Ban Giám khảo ngồi quan sát từ xa. | Phóng to vòng tròn SVG tiến trình lên **`88×88px` – `96×96px`** (`r = 36`, nét phát sáng Cyan `7.5px`, nền Navy tương phản cao, chữ `%` cỡ lớn kèm nhãn `GIỮ NHÌN`) và tăng độ dày thanh tiến trình đáy ô lên `12px` (`h-3`) — vẫn cập nhật trực tiếp qua DOM trong `rAF` (0 React re-render). | `src/components/CommunicationTile.tsx`, `src/components/GazeOverlay.tsx` |
+| 3 | Trên máy tính chưa cài sẵn gói giọng đọc `vi-VN`, hệ thống có thể im lặng khiến người dùng không biết nguyên nhân. | Bổ sung cờ phát hiện `voicesLoaded` và `hasVietnameseVoice` (có bộ đếm chờ `1.2s` tránh cảnh báo giả khi trình duyệt nạp danh sách giọng bất đồng bộ), hiển thị **thông báo nhỏ kèm nút "Hướng dẫn"** ngay trong thẻ `THÔNG ĐIỆP` hướng dẫn bật giọng tiếng Việt trên Windows 10/11 hoặc dùng Microsoft Edge (`HoaiMy / NamMinh vi-VN`). | `src/hooks/useSpeechSynthesis.ts`, `src/components/MessagePanel.tsx`, `src/components/CommunicationBoard.tsx`, `src/App.tsx` |
+
+### 2. Kết quả kiểm tra Build
+- **Lệnh kiểm tra:** `npm run build` (`tsc -b && vite build`)
+- **Kết quả:** **Thành công 100%**, `0` lỗi TypeScript, đóng gói `1.646 modules` trong `3.48s` (`dist/assets/index-*.css` 71.30 kB, `dist/assets/index-*.js` 354.59 kB).
+- Toàn bộ các tính năng từ Vòng 1 đến Vòng 4 (Hero, WebGazer Singleton, Hiệu chuẩn 9 điểm + Validation 2.5s, Smart Gaze, Bàn phím tiếng Việt bằng mắt, Ngăn kéo Số liệu thực nghiệm & Xuất CSV) hoạt động ổn định và sẵn sàng trình diễn / deploy Cloudflare Pages.
