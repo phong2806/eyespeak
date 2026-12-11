@@ -207,6 +207,14 @@
   display: none !important;
 }
 
+/* During 9-point calibration, shift camera preview safely between points 7 (10%) & 8 (50%)
+   so Point 9 (90%, 90%) is 100% unobstructed */
+body.calibrating-gaze #webgazerVideoContainer {
+  right: auto !important;
+  left: 26% !important;
+  bottom: 14px !important;
+}
+
 /* Hide camera preview cleanly when toggled off in Settings (without killing webcam) */
 body.hide-webgazer-preview #webgazerVideoContainer {
   opacity: 0 !important;

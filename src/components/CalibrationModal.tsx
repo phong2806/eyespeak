@@ -139,7 +139,11 @@ export function CalibrationModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    document.body.classList.add('calibrating-gaze');
     void beginFreshCalibration();
+    return () => {
+      document.body.classList.remove('calibrating-gaze');
+    };
   }, [isOpen, beginFreshCalibration]);
 
   // Compute exact screen coordinates of the active calibration target center
@@ -321,9 +325,15 @@ export function CalibrationModal({
       aria-modal="true"
       aria-label="Hiệu chuẩn 9 điểm và kiểm tra sai số EyeSpeak AI"
     >
-      {/* Top Floating HUD — compact centered pill so it never overlaps 10% corner calibration points */}
-      <div className="pointer-events-none fixed top-4 left-1/2 z-30 flex w-full max-w-2xl -translate-x-1/2 justify-center px-4">
-        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-white/15 bg-[#07162B]/90 px-4 py-2.5 shadow-2xl backdrop-blur">
+      {/* Floating HUD: during 9-point calibration, sit in the empty 28% channel (strictly between Row 1 at 10%
+          and Row 2 at 50%) so Point #2 (50%, 10%) and Point #5 (50%, 50%) are NEVER covered.
+          In other phases (loading/error/validation/result), sit cleanly at top-4. */}
+      <div
+        className={`pointer-events-none fixed left-1/2 z-30 flex w-full max-w-3xl -translate-x-1/2 justify-center px-4 transition-all duration-200 ${
+          phase === 'calibrating' ? 'top-[28%] -translate-y-1/2' : 'top-4'
+        }`}
+      >
+        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-white/15 bg-[#07162B]/92 px-4 py-2 shadow-2xl backdrop-blur">
           <div className="flex items-center gap-2">
             <Crosshair className="h-4 w-4 text-[#00C2FF]" />
             <span className="text-xs font-extrabold tracking-wide text-white sm:text-sm">
@@ -467,40 +477,38 @@ export function CalibrationModal({
       {/* PHASE 3: 9-POINT SEQUENTIAL CALIBRATION */}
       {phase === 'calibrating' && activePoint && (
         <div className="relative flex-1">
-          {/* Gentle Center Instruction Card (stays subtle and out of the way of point 5) */}
-          {pointIndex !== 4 && (
-            <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-              <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-4 backdrop-blur-sm">
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#00C2FF]">
-                  Điểm {pointIndex + 1} / 9 • Tiến độ {clickCount}/{CLICKS_PER_POINT}
-                </p>
-                <p className="mt-1.5 text-sm font-semibold text-slate-200">
-                  {autoSampleMode
-                    ? 'Hãy nhìn thẳng vào vòng tròn đồng tâm phát sáng trong 1.5 giây...'
-                    : 'Hãy nhìn thẳng vào tâm vòng tròn phát sáng và click 3 lần'}
-                </p>
-              </div>
+          {/* Instruction card placed cleanly in the empty 70% band (between Row 2 at 50% and Row 3 at 90%) */}
+          <div className="pointer-events-none absolute top-[70%] left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+            <div className="rounded-2xl border border-white/10 bg-white/5 px-6 py-3 backdrop-blur-sm">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-[#00C2FF]">
+                Điểm {pointIndex + 1} / 9 • Tiến độ {clickCount}/{CLICKS_PER_POINT}
+              </p>
+              <p className="mt-1 text-sm font-semibold text-slate-200">
+                {autoSampleMode
+                  ? 'Hãy nhìn thẳng vào vòng tròn đồng tâm phát sáng trong 1.5 giây...'
+                  : 'Hãy nhìn thẳng vào tâm vòng tròn phát sáng và click 3 lần'}
+              </p>
             </div>
-          )}
+          </div>
 
           {/* Faint markers for already completed points */}
           {CALIBRATION_POINTS.slice(0, pointIndex).map((donePt) => (
             <div
               key={donePt.id}
               style={{ left: `${donePt.xPercent}%`, top: `${donePt.yPercent}%` }}
-              className="pointer-events-none absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#13A67B]/60 bg-[#13A67B]/25 text-xs font-bold text-emerald-200"
+              className="pointer-events-none absolute z-20 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#13A67B]/60 bg-[#13A67B]/25 text-xs font-bold text-emerald-200"
             >
               ✓
             </div>
           ))}
 
-          {/* Active Sequential Target with Concentric Rings */}
+          {/* Active Sequential Target with Concentric Rings (z-40 always on top) */}
           <div
             style={{
               left: `${activePoint.xPercent}%`,
               top: `${activePoint.yPercent}%`,
             }}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
+            className="absolute z-40 -translate-x-1/2 -translate-y-1/2"
           >
             {/* Outer Concentric Ripple Rings */}
             <span className="animate-calib-ripple pointer-events-none absolute inset-0 rounded-full border-2 border-[#00C2FF]/80" />

@@ -236,3 +236,14 @@ eyespeak/
   - Cấu hình `webgazer.params.faceMeshSolutionPath = "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh"` (đã xác thực toàn bộ 4 file WASM/assets trả về HTTP 200 kèm `Access-Control-Allow-Origin: *`) trước khi gọi `webgazer.begin()`.
   - Cấu hình sẵn `videoViewerWidth = 140` và `videoViewerHeight = 105` trong `webgazer.params` để khung `faceFeedbackBox` căn giữa chuẩn xác trong ô preview `140×105px` ngay từ khung hình đầu tiên.
 - **Kết quả:** `npm run build` sạch 0 lỗi, đã deploy lại lên **https://eyespeak.pages.dev** và cập nhật GitHub `main`.
+
+---
+
+## Hotfix 5.3 — Khắc phục chồng chéo thanh hướng dẫn với điểm hiệu chuẩn số 2 (và tránh che điểm số 9)
+
+- **Thời gian:** 2026-12-12, 01:21 – 01:23 (UTC+7)
+- **Hiện tượng:** Khi hiệu chuẩn đến điểm số 2 (`50%, 10%`), thanh điều khiển nổi đặt ở mép trên (`top-4`) nằm trùng vị trí và che khuất tâm điểm số 2.
+- **Cách khắc phục:**
+  - Trong `src/components/CalibrationModal.tsx`, di chuyển thanh HUD hiệu chuẩn vào dải trống giữa hàng 1 (`10%`) và hàng 2 (`50%`) tại `top-[28%]`, đồng thời đặt thẻ hướng dẫn ở dải trống giữa hàng 2 (`50%`) và hàng 3 (`90%`) tại `top-[70%]`, nâng `z-index` của điểm hiệu chuẩn lên `z-40`.
+  - Trong `src/index.css`, khi đang mở màn hình hiệu chuẩn (`body.calibrating-gaze`), tạm dịch khung camera preview `140×105px` sang vị trí an toàn (`left: 26%; bottom: 14px` — giữa điểm 7 và điểm 8) để không che khuất điểm số 9 (`90%, 90%`), rồi tự trả về góc dưới bên phải ngay khi hiệu chuẩn xong.
+- **Kết quả:** Cả 9/9 điểm hiệu chuẩn và điểm kiểm tra giữa màn hình đều thông thoáng 100%, đã build (`npm run build`), deploy lên **https://eyespeak.pages.dev** và push lên GitHub `main`.
