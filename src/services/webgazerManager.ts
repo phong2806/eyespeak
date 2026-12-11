@@ -125,9 +125,9 @@ class WebGazerManager {
   private faceMonitorTimer: number | null = null;
   private previewVisible = true;
   private readonly smartFilter = new SmartGazeFilter({
-    medianWindow: 5,
-    minCutoff: 1.0,
-    beta: 0.007,
+    medianWindow: 7,
+    minCutoff: 0.55,
+    beta: 0.003,
   });
 
   private stateListeners = new Set<StateListener>();
@@ -386,7 +386,9 @@ class WebGazerManager {
     const wg = window.webgazer;
     if (wg && this.initialized) {
       try {
-        wg.clearData();
+        wg.saveDataAcrossSessions?.(false);
+        wg.removeMouseEventListeners?.();
+        void wg.clearData();
       } catch {
         // Ignore if internal storage is empty
       }

@@ -19,7 +19,7 @@ const BAR_CONFIGS = [
 export function SoundwaveVisualizer({ isActive }: SoundwaveVisualizerProps) {
   return (
     <div
-      className="flex h-12 items-end justify-center gap-1.5 rounded-2xl border border-[#126EBD]/12 bg-[#F4F8FC] px-4 py-2"
+      className="flex h-10 items-end justify-center gap-1.5 rounded-2xl border border-[#126EBD]/12 bg-[#F4F8FC] px-4 py-1.5"
       aria-label={isActive ? 'Đang phát sóng âm thanh' : 'Sóng âm thanh đang chờ'}
     >
       {BAR_CONFIGS.map((bar, index) => (
@@ -31,7 +31,9 @@ export function SoundwaveVisualizer({ isActive }: SoundwaveVisualizerProps) {
               : 'from-slate-300 to-slate-200 opacity-75'
           }`}
           style={{
-            height: isActive ? `${bar.height}px` : `${Math.round(bar.height * 0.28)}px`,
+            height: isActive
+              ? `${Math.round(bar.height * 0.72)}px`
+              : `${Math.round(bar.height * 0.24)}px`,
             animationDelay: isActive ? bar.delay : undefined,
             animationDuration: isActive ? bar.duration : undefined,
           }}

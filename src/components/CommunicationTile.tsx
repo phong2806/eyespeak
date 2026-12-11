@@ -114,21 +114,21 @@ export function CommunicationTile({
       data-gaze-tile={item.id}
       disabled={isPaused}
       onClick={handleClick}
-      className={`group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-3xl border-2 bg-white text-left shadow-md shadow-[#0B1F3A]/[0.05] transition-all duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00C2FF]/45 ${
-        largeMode ? 'min-h-[210px] p-6 sm:p-8' : 'min-h-[175px] p-5 sm:p-6'
+      className={`group relative flex h-full min-h-0 w-full flex-col justify-between overflow-hidden rounded-3xl border-2 bg-white text-left shadow-md shadow-[#0B1F3A]/[0.05] transition-all duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00C2FF]/45 ${
+        largeMode ? 'p-5 xl:p-7' : 'p-4 xl:p-6'
       } ${
         isPaused
           ? 'cursor-not-allowed border-slate-200 opacity-60'
           : isSelected
-            ? `cursor-pointer ${style.activeRing} -translate-y-0.5 shadow-xl`
-            : `cursor-pointer border-slate-200/85 ${style.borderHover} hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#126EBD]/10`
+            ? `cursor-pointer ${style.activeRing} shadow-xl`
+            : `cursor-pointer border-slate-200/85 ${style.borderHover} hover:shadow-xl hover:shadow-[#126EBD]/10`
       }`}
     >
       {/* Top Row: Icon + Status / Smart Gaze SVG Progress Ring */}
-      <div className="flex w-full items-start justify-between gap-3">
+      <div className="flex w-full shrink-0 items-start justify-between gap-2">
         <div
           className={`flex items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105 ${
-            largeMode ? 'h-18 w-18 sm:h-20 sm:w-20' : 'h-15 w-15 sm:h-16 sm:w-16'
+            largeMode ? 'h-14 w-14 xl:h-18 xl:w-18' : 'h-12 w-12 xl:h-15 xl:w-15'
           } ${style.iconBox}`}
         >
           <TileIcon icon={item.icon} largeMode={largeMode} />
@@ -203,17 +203,17 @@ export function CommunicationTile({
       </div>
 
       {/* Bottom Row: Label + Spoken Preview */}
-      <div className="mt-4 pr-22 sm:pr-24">
+      <div className="mt-2 min-h-0 pr-22 xl:pr-24">
         <h3
-          className={`font-extrabold tracking-tight text-[#0B1F3A] ${
-            largeMode ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl'
+          className={`truncate font-extrabold tracking-tight text-[#0B1F3A] ${
+            largeMode ? 'text-2xl xl:text-3xl' : 'text-lg sm:text-xl xl:text-2xl'
           }`}
         >
           {item.label}
         </h3>
         <p
-          className={`mt-1.5 line-clamp-2 font-medium text-slate-600 ${
-            largeMode ? 'text-base sm:text-lg' : 'text-sm sm:text-[15px]'
+          className={`mt-1 line-clamp-2 font-medium text-slate-600 ${
+            largeMode ? 'text-sm xl:text-base' : 'text-xs sm:text-sm xl:text-[15px]'
           }`}
         >
           {item.isKeyboard

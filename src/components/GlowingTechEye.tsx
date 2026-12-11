@@ -1,6 +1,6 @@
 export function GlowingTechEye() {
   return (
-    <div className="relative mx-auto flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72">
+    <div className="relative mx-auto flex h-44 w-44 items-center justify-center sm:h-52 sm:w-52 xl:h-64 xl:w-64">
       {/* Ambient glowing aura */}
       <div
         className="animate-eye-glow absolute inset-2 rounded-full blur-2xl"

@@ -266,35 +266,35 @@ export function VietnameseKeyboardModal({
 
   return (
     <div
-      className="animate-view-enter flex w-full flex-1 flex-col gap-4"
+      className="animate-view-enter flex h-full w-full min-h-0 flex-1 flex-col gap-2.5 overflow-hidden"
       role="region"
       aria-label="Bàn phím tiếng Việt điều khiển bằng ánh mắt"
     >
-      <div className="mx-auto flex w-full max-w-[1520px] flex-1 flex-col gap-4">
+      <div className="mx-auto flex h-full w-full max-w-[1560px] min-h-0 flex-1 flex-col justify-between gap-2.5 overflow-hidden">
         {/* Top Composed Sentence Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-[#126EBD]/25 bg-white px-5 py-4 shadow-md shadow-[#0B1F3A]/[0.06]">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#126EBD]/25 bg-white px-4 py-2.5 shadow-sm">
           <div className="min-w-0 flex-1">
-            <div className="mb-1 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1F3A] px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-[#00C2FF]">
+            <div className="mb-0.5 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#0B1F3A] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#00C2FF]">
                 <Sparkles className="h-3 w-3" />
-                Bàn phím tiếng Việt Smart Gaze
+                Bàn phím Smart Gaze
               </span>
-              <span className="text-xs font-semibold text-slate-500">
-                Giữ nhìn {(dwellTimeMs / 1000).toFixed(1)}s trên bất kỳ phím nào để chọn
+              <span className="text-[11px] font-semibold text-slate-500">
+                Giữ nhìn {(dwellTimeMs / 1000).toFixed(1)}s trên phím để chọn
               </span>
               {lastSpokenFeedback && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#13A67B]/15 px-2.5 py-0.5 text-xs font-bold text-[#0E7E5D]">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Đang đọc câu vừa ghép!
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#13A67B]/15 px-2 py-0.5 text-[11px] font-bold text-[#0E7E5D]">
+                  <CheckCircle2 className="h-3 w-3" />
+                  Đang đọc!
                 </span>
               )}
             </div>
 
-            <div className="min-h-[44px] truncate text-2xl font-extrabold tracking-tight text-[#0B1F3A] sm:text-3xl">
+            <div className="min-h-[34px] truncate text-xl font-extrabold tracking-tight text-[#0B1F3A] xl:text-2xl">
               {text ? (
                 <>
                   <span>{text}</span>
-                  <span className="ml-0.5 inline-block h-7 w-0.5 animate-pulse bg-[#00C2FF] align-middle" />
+                  <span className="ml-0.5 inline-block h-6 w-0.5 animate-pulse bg-[#00C2FF] align-middle" />
                 </>
               ) : (
                 <span className="text-slate-400">
@@ -305,14 +305,14 @@ export function VietnameseKeyboardModal({
           </div>
 
           {/* Gaze-controllable Page Switcher */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               data-gaze-tile="kb:action:page1"
               onClick={() => handleManualClick('kb:action:page1')}
-              className={`relative flex cursor-pointer items-center gap-1.5 overflow-hidden rounded-2xl border-2 px-4 py-3 text-sm font-extrabold transition ${
+              className={`relative flex cursor-pointer items-center gap-1 overflow-hidden rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold transition xl:text-sm ${
                 page === 0
-                  ? 'border-[#126EBD] bg-[#126EBD] text-white shadow-md'
+                  ? 'border-[#126EBD] bg-[#126EBD] text-white shadow-sm'
                   : 'border-slate-200 bg-[#F4F8FC] text-[#0B1F3A] hover:border-[#126EBD]/50'
               }`}
             >
@@ -329,9 +329,9 @@ export function VietnameseKeyboardModal({
               type="button"
               data-gaze-tile="kb:action:page2"
               onClick={() => handleManualClick('kb:action:page2')}
-              className={`relative flex cursor-pointer items-center gap-1.5 overflow-hidden rounded-2xl border-2 px-4 py-3 text-sm font-extrabold transition ${
+              className={`relative flex cursor-pointer items-center gap-1 overflow-hidden rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold transition xl:text-sm ${
                 page === 1
-                  ? 'border-[#126EBD] bg-[#126EBD] text-white shadow-md'
+                  ? 'border-[#126EBD] bg-[#126EBD] text-white shadow-sm'
                   : 'border-slate-200 bg-[#F4F8FC] text-[#0B1F3A] hover:border-[#126EBD]/50'
               }`}
             >
@@ -347,8 +347,8 @@ export function VietnameseKeyboardModal({
         </div>
 
         {/* Quick Vietnamese Word Suggestions Row */}
-        <section aria-label="Gợi ý từ nhanh tiếng Việt">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+        <section className="shrink-0" aria-label="Gợi ý từ nhanh tiếng Việt">
+          <div className="grid grid-cols-4 gap-2.5 lg:grid-cols-8">
             {QUICK_WORD_SUGGESTIONS.map((word) => {
               const id = `kb:word:${word}`;
               return (
@@ -357,12 +357,12 @@ export function VietnameseKeyboardModal({
                   type="button"
                   data-gaze-tile={id}
                   onClick={() => handleManualClick(id)}
-                  className="relative flex min-h-[60px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-[#126EBD]/25 bg-white px-3 py-3 text-base font-extrabold text-[#126EBD] shadow-sm transition hover:border-[#126EBD] sm:text-lg"
+                  className="relative flex h-11 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-[#126EBD]/25 bg-white px-2 text-sm font-extrabold text-[#126EBD] shadow-xs transition hover:border-[#126EBD] xl:h-13 xl:text-base"
                 >
-                  <span>{word}</span>
+                  <span className="truncate">{word}</span>
                   <span
                     data-gaze-cooldown-badge="true"
-                    className="absolute top-1 right-1.5 rounded-full bg-[#13A67B] px-1.5 py-0.5 text-[9px] font-extrabold text-white"
+                    className="absolute top-1 right-1 rounded-full bg-[#13A67B] px-1.5 py-0.5 text-[9px] font-extrabold text-white"
                   >
                     ✓
                   </span>
@@ -377,9 +377,9 @@ export function VietnameseKeyboardModal({
           </div>
         </section>
 
-        {/* Main Wide-Spaced Character & Tone Grid (6x3 = 18 large keys per page) */}
-        <section className="flex-1" aria-label="Bàn phím chữ cái tiếng Việt">
-          <div className="grid h-full grid-cols-3 gap-3.5 sm:grid-cols-6">
+        {/* Main Wide-Spaced Character & Tone Grid (6x3 = 18 keys filling 100% remaining height) */}
+        <section className="min-h-0 flex-1" aria-label="Bàn phím chữ cái tiếng Việt">
+          <div className="grid h-full grid-cols-6 grid-rows-3 gap-3 xl:gap-4">
             {activeKeys.map((keyDef) => {
               const isTone = keyDef.kind === 'tone';
               return (
@@ -388,24 +388,24 @@ export function VietnameseKeyboardModal({
                   type="button"
                   data-gaze-tile={keyDef.id}
                   onClick={() => handleManualClick(keyDef.id)}
-                  className={`relative flex min-h-[78px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 shadow-sm transition sm:min-h-[90px] ${
+                  className={`relative flex h-full min-h-0 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 shadow-xs transition ${
                     isTone
                       ? 'border-[#13A67B]/35 bg-emerald-50/70 text-[#0E7E5D]'
                       : 'border-slate-200/95 bg-white text-[#0B1F3A]'
                   }`}
                 >
-                  <span className="text-2xl font-extrabold leading-none sm:text-3xl">
+                  <span className="text-2xl font-extrabold leading-none xl:text-3xl">
                     {keyDef.label}
                   </span>
                   {keyDef.sublabel && (
-                    <span className="mt-1 text-xs font-bold opacity-80">
+                    <span className="mt-1 text-[11px] font-bold opacity-80">
                       {keyDef.sublabel}
                     </span>
                   )}
 
                   <span
                     data-gaze-cooldown-badge="true"
-                    className="absolute top-1.5 right-2 rounded-full bg-[#13A67B] px-2 py-0.5 text-[10px] font-extrabold text-white"
+                    className="absolute top-1 right-1.5 rounded-full bg-[#13A67B] px-1.5 py-0.5 text-[9px] font-extrabold text-white"
                   >
                     Đã chọn
                   </span>
@@ -423,16 +423,16 @@ export function VietnameseKeyboardModal({
 
         {/* Bottom Large Action Buttons Row (All 5 required gaze-controllable actions) */}
         <section
-          className="grid grid-cols-2 gap-3.5 sm:grid-cols-5"
+          className="grid h-13 shrink-0 grid-cols-5 gap-3 xl:h-16"
           aria-label="Các nút chức năng bàn phím"
         >
           <button
             type="button"
             data-gaze-tile="kb:action:space"
             onClick={() => handleManualClick('kb:action:space')}
-            className="relative flex min-h-[72px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-slate-300 bg-white px-4 py-3 text-base font-extrabold text-[#0B1F3A] shadow-sm transition sm:text-lg"
+            className="relative flex h-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-slate-300 bg-white px-3 text-sm font-extrabold text-[#0B1F3A] shadow-xs transition xl:text-base"
           >
-            <Space className="h-5 w-5 text-[#126EBD]" />
+            <Space className="h-4 w-4 text-[#126EBD] xl:h-5 xl:w-5" />
             <span>Dấu cách</span>
             <span
               data-gaze-progress="kb:action:space"
@@ -445,9 +445,9 @@ export function VietnameseKeyboardModal({
             type="button"
             data-gaze-tile="kb:action:backspace"
             onClick={() => handleManualClick('kb:action:backspace')}
-            className="relative flex min-h-[72px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-amber-300 bg-amber-50 px-4 py-3 text-base font-extrabold text-amber-900 shadow-sm transition sm:text-lg"
+            className="relative flex h-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-amber-300 bg-amber-50 px-3 text-sm font-extrabold text-amber-900 shadow-xs transition xl:text-base"
           >
-            <Delete className="h-5 w-5 text-amber-700" />
+            <Delete className="h-4 w-4 text-amber-700 xl:h-5 xl:w-5" />
             <span>Xóa</span>
             <span
               data-gaze-progress="kb:action:backspace"
@@ -460,9 +460,9 @@ export function VietnameseKeyboardModal({
             type="button"
             data-gaze-tile="kb:action:speak"
             onClick={() => handleManualClick('kb:action:speak')}
-            className="relative flex min-h-[72px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-[#13A67B] bg-[#13A67B] px-4 py-3 text-base font-extrabold text-white shadow-md shadow-[#13A67B]/25 transition sm:text-lg"
+            className="relative flex h-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-[#13A67B] bg-[#13A67B] px-3 text-sm font-extrabold text-white shadow-md shadow-[#13A67B]/25 transition xl:text-base"
           >
-            <Volume2 className="h-5 w-5" />
+            <Volume2 className="h-4 w-4 xl:h-5 xl:w-5" />
             <span>Đọc câu</span>
             <span
               data-gaze-progress="kb:action:speak"
@@ -475,9 +475,9 @@ export function VietnameseKeyboardModal({
             type="button"
             data-gaze-tile="kb:action:clear"
             onClick={() => handleManualClick('kb:action:clear')}
-            className="relative flex min-h-[72px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-rose-300 bg-rose-50 px-4 py-3 text-base font-extrabold text-rose-700 shadow-sm transition sm:text-lg"
+            className="relative flex h-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-rose-300 bg-rose-50 px-3 text-sm font-extrabold text-rose-700 shadow-xs transition xl:text-base"
           >
-            <Trash2 className="h-5 w-5" />
+            <Trash2 className="h-4 w-4 xl:h-5 xl:w-5" />
             <span>Xóa hết</span>
             <span
               data-gaze-progress="kb:action:clear"
@@ -490,10 +490,10 @@ export function VietnameseKeyboardModal({
             type="button"
             data-gaze-tile="kb:action:back"
             onClick={() => handleManualClick('kb:action:back')}
-            className="relative col-span-2 flex min-h-[72px] cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-[#0B1F3A] bg-[#0B1F3A] px-4 py-3 text-base font-extrabold text-white shadow-md transition sm:col-span-1 sm:text-lg"
+            className="relative flex h-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-[#0B1F3A] bg-[#0B1F3A] px-3 text-sm font-extrabold text-white shadow-md transition xl:text-base"
           >
-            <ArrowLeft className="h-5 w-5 text-[#00C2FF]" />
-            <span>Quay lại bảng chính</span>
+            <ArrowLeft className="h-4 w-4 shrink-0 text-[#00C2FF] xl:h-5 xl:w-5" />
+            <span className="truncate">Quay lại bảng chính</span>
             <span
               data-gaze-progress="kb:action:back"
               className="pointer-events-none absolute bottom-0 left-0 h-2 bg-[#00C2FF]"

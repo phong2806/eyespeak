@@ -115,13 +115,14 @@ export function GazeOverlay({
     }
 
     const mouseFilter = new SmartGazeFilter({
-      medianWindow: 5,
-      minCutoff: 1.0,
-      beta: 0.007,
+      medianWindow: 7,
+      minCutoff: 0.55,
+      beta: 0.003,
     });
     const dwellEngine = new SmartGazeDwellEngine({
-      hysteresisPx: 22,
-      leaveGraceMs: 180,
+      hysteresisPx: 30,
+      gracePeriodMs: 350,
+      decaySpeedMultiplier: 1.8,
       cooldownMs: 2500,
     });
 

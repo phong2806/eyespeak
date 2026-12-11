@@ -132,8 +132,8 @@ export function SettingsModal({
             </div>
 
             <div className="mt-3 rounded-xl border border-[#00C2FF]/30 bg-white/80 px-3 py-2 text-[11px] font-semibold text-slate-600">
-              Thuật toán <strong>Smart Gaze</strong>: Lọc nhiễu Median (5 mẫu) + One Euro (1.0 /
-              0.007) + Vùng đệm 22px + Khóa chống lặp 2.5s.
+              Thuật toán <strong>Smart Gaze</strong>: Lọc Median (7 mẫu) + One Euro (0.55 /
+              0.003) + Hút mục tiêu &amp; Vùng đệm 30px + Ân hạn 350ms giảm mượt + Khóa lặp 2.5s.
             </div>
 
             <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 border-t border-slate-200/80 pt-3">

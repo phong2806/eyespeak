@@ -227,21 +227,29 @@ export function CommunicationBoard({
   const showFaceLostWarning =
     isFaceLost && !isPaused && !isDemoMode && !isCalibrationOpen;
 
+  const handleToggleLayout = useCallback(() => {
+    const nextLayout = settings.layout === '2x3' ? '2x2' : '2x3';
+    onUpdateSettings({ ...settings, layout: nextLayout });
+    setFourTilePage(0);
+  }, [settings, onUpdateSettings]);
+
   return (
-    <div className="animate-view-enter flex min-h-screen flex-col bg-[#F4F8FC]">
+    <div className="animate-view-enter flex h-dvh w-screen flex-col overflow-hidden bg-[#F4F8FC]">
       <TopNavBar
         status={status}
+        layout={settings.layout}
         isDemoMode={isDemoMode}
         onGoHome={onGoHome}
         onOpenCalibration={() => setIsCalibrationOpen(true)}
         onTogglePause={onTogglePause}
+        onToggleLayout={handleToggleLayout}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenMetrics={() => setIsMetricsOpen(true)}
         onToggleDemoMode={onToggleDemoMode}
       />
 
-      {/* Main Content Workspace: Either Eye-Gaze Vietnamese Keyboard OR 68%/32% Board */}
-      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-5 px-4 py-5 sm:px-6 lg:flex-row lg:items-stretch">
+      {/* Main Content Workspace strictly locked inside flex-1 min-h-0 (ZERO vertical scroll) */}
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 min-h-0 gap-5 overflow-hidden px-4 py-3 sm:px-6 xl:py-4">
         {isKeyboardOpen ? (
           <VietnameseKeyboardModal
             isOpen={isKeyboardOpen}
@@ -253,88 +261,88 @@ export function CommunicationBoard({
           />
         ) : (
           <>
-            {/* LEFT COLUMN (68%): Communication Tiles */}
+            {/* LEFT COLUMN (68%): Communication Tiles locked to grid-rows-2 h-full */}
             <section
-              className="flex flex-col lg:w-[68%]"
+              className="flex h-full min-h-0 w-[68%] flex-col overflow-hidden"
               aria-label="Lưới ô giao tiếp chính"
             >
-              {/* Context Info & Layout Strip */}
-              <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
+              {/* Compact Context Info & Pagination Strip */}
+              <div className="mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-base font-extrabold text-[#0B1F3A] sm:text-lg">
+                  <h1 className="text-sm font-extrabold text-[#0B1F3A] xl:text-base">
                     Bảng giao tiếp nhanh
                   </h1>
 
                   {isDemoMode ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-300 bg-orange-50 px-3 py-1 text-xs font-bold text-orange-800">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-300 bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-800">
                       <MousePointerClick className="h-3.5 w-3.5 text-orange-600" />
-                      Smart Gaze Demo: Giữ chuột {(settings.dwellTimeMs / 1000).toFixed(1)}s trên ô để chọn
+                      Smart Gaze Demo: Giữ chuột {(settings.dwellTimeMs / 1000).toFixed(1)}s trên ô
                     </span>
                   ) : engineState === 'idle' ? (
                     <button
                       type="button"
                       onClick={() => void onEnsureCamera()}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#126EBD]/30 bg-white px-3 py-1 text-xs font-bold text-[#126EBD] shadow-xs transition hover:border-[#126EBD] hover:bg-[#126EBD]/6"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#126EBD]/30 bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#126EBD] shadow-2xs transition hover:border-[#126EBD] hover:bg-[#126EBD]/6"
                     >
                       <Camera className="h-3.5 w-3.5" />
                       <span>Cho phép dùng Camera</span>
                     </button>
                   ) : engineState === 'starting' ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00C2FF]/40 bg-[#00C2FF]/10 px-3 py-1 text-xs font-bold text-[#0B6A8E]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00C2FF]/40 bg-[#00C2FF]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#0B6A8E]">
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                       Đang khởi động Webcam...
                     </span>
                   ) : engineState === 'ready' ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#13A67B]/35 bg-[#13A67B]/12 px-3 py-1 text-xs font-bold text-[#0E7E5D]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#13A67B]/35 bg-[#13A67B]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#0E7E5D]">
                       <span className="h-2 w-2 rounded-full bg-[#13A67B]" />
                       {status === 'calibrated'
-                        ? `Theo dõi mắt đang bật • Giữ nhìn ${(settings.dwellTimeMs / 1000).toFixed(1)}s`
-                        : 'Camera đã bật • Bấm Hiệu chuẩn 9 điểm để dùng ánh mắt'}
+                        ? `Smart Gaze đang bật • Giữ nhìn ${(settings.dwellTimeMs / 1000).toFixed(1)}s`
+                        : 'Camera đã bật • Bấm Hiệu chuẩn 9 điểm để bắt đầu'}
                     </span>
                   ) : null}
                 </div>
 
-                {/* Quick layout indicator & 2x2 pagination */}
+                {/* Quick 2x2 pagination & layout badge */}
                 <div className="flex items-center gap-2">
                   {isFourTileMode && (
-                    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+                    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-0.5 shadow-2xs">
                       <button
                         type="button"
                         onClick={() => setFourTilePage(0)}
-                        className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                           fourTilePage === 0
                             ? 'bg-[#126EBD] text-white'
                             : 'text-slate-600 hover:bg-slate-100'
                         }`}
                       >
-                        <ChevronLeft className="h-3.5 w-3.5" />
+                        <ChevronLeft className="h-3 w-3" />
                         Trang 1
                       </button>
                       <button
                         type="button"
                         onClick={() => setFourTilePage(1)}
-                        className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                           fourTilePage === 1
                             ? 'bg-[#126EBD] text-white'
                             : 'text-slate-600 hover:bg-slate-100'
                         }`}
                       >
                         Trang 2
-                        <ChevronRight className="h-3.5 w-3.5" />
+                        <ChevronRight className="h-3 w-3" />
                       </button>
                     </div>
                   )}
 
                   <button
                     type="button"
-                    onClick={() => setIsSettingsOpen(true)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-[#0B1F3A] shadow-xs transition hover:border-[#126EBD]/40 hover:text-[#126EBD]"
-                    title="Chuyển bố cục 6 ô hoặc 4 ô lớn trong Cài đặt"
+                    onClick={handleToggleLayout}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#0B1F3A] shadow-2xs transition hover:border-[#126EBD]/40 hover:text-[#126EBD]"
+                    title="Đổi nhanh giữa 4 ô lớn (4 góc màn hình) và 6 ô"
                   >
                     {isFourTileMode ? (
                       <>
                         <Grid2X2 className="h-3.5 w-3.5 text-[#13A67B]" />
-                        <span>4 ô lớn (2×2)</span>
+                        <span>4 ô lớn (Khuyên dùng)</span>
                       </>
                     ) : (
                       <>
@@ -348,34 +356,27 @@ export function CommunicationBoard({
 
               {/* Camera Permission / Device Error Banner */}
               {cameraError && !isDemoMode && (
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-rose-900 shadow-xs">
-                  <div className="flex items-start gap-2.5">
-                    <Camera className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
-                    <div>
-                      <p className="text-sm font-extrabold">
-                        Chưa bật được Camera theo dõi ánh mắt
-                      </p>
-                      <p className="mt-0.5 text-xs font-medium text-rose-800">
-                        {cameraError.message}
-                      </p>
-                    </div>
+                <div className="mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-rose-900">
+                  <div className="flex items-center gap-2">
+                    <Camera className="h-4 w-4 shrink-0 text-rose-600" />
+                    <p className="text-xs font-bold">{cameraError.message}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => void onEnsureCamera()}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#126EBD] px-3 py-2 text-xs font-extrabold text-white transition hover:bg-[#0E5DA2]"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#126EBD] px-2.5 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-[#0E5DA2]"
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
+                      <RefreshCw className="h-3 w-3" />
                       Thử lại
                     </button>
                     <button
                       type="button"
                       onClick={onEnableDemoMode}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#13A67B] px-3 py-2 text-xs font-extrabold text-white transition hover:bg-[#0E8E68]"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#13A67B] px-2.5 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-[#0E8E68]"
                     >
-                      <MousePointerClick className="h-3.5 w-3.5" />
-                      Dùng Demo (Chuột)
+                      <MousePointerClick className="h-3 w-3" />
+                      Demo (Chuột)
                     </button>
                   </div>
                 </div>
@@ -383,49 +384,47 @@ export function CommunicationBoard({
 
               {/* Face Signal Loss Warning Banner */}
               {showFaceLostWarning && (
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 shadow-xs">
-                  <div className="flex items-center gap-2.5">
-                    <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />
-                    <p className="text-sm font-bold">
-                      Mất tín hiệu khuôn mặt — Vui lòng ngồi chính diện trước camera và đảm bảo đủ ánh sáng.
+                <div className="mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-amber-950">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                    <p className="text-xs font-bold">
+                      Mất tín hiệu khuôn mặt — Ngồi chính diện trước camera và đảm bảo đủ ánh sáng.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={onEnableDemoMode}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-amber-400 bg-white px-3 py-1.5 text-xs font-extrabold text-amber-900 transition hover:bg-amber-100"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-amber-400 bg-white px-2.5 py-1 text-[11px] font-extrabold text-amber-900 transition hover:bg-amber-100"
                   >
-                    Chuyển Demo (Chuột)
+                    Demo (Chuột)
                   </button>
                 </div>
               )}
 
               {/* Paused Alert Banner */}
               {isPaused && (
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-300 bg-rose-50 px-4 py-3 text-rose-900 shadow-xs">
-                  <div className="flex items-center gap-2.5">
-                    <PauseCircle className="h-5 w-5 shrink-0 text-rose-600" />
-                    <p className="text-sm font-bold">
-                      Theo dõi ánh mắt đang tạm dừng. Các ô giao tiếp tạm khóa để tránh kích hoạt ngoài ý muốn.
+                <div className="mb-2.5 flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-300 bg-rose-50 px-3.5 py-2 text-rose-900">
+                  <div className="flex items-center gap-2">
+                    <PauseCircle className="h-4 w-4 shrink-0 text-rose-600" />
+                    <p className="text-xs font-bold">
+                      Theo dõi ánh mắt đang tạm dừng. Các ô tạm khóa an toàn.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={onTogglePause}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#13A67B] px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-[#0E8E68]"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#13A67B] px-3 py-1 text-[11px] font-extrabold text-white transition hover:bg-[#0E8E68]"
                   >
-                    <PlayCircle className="h-4 w-4" />
-                    Tiếp tục giao tiếp
+                    <PlayCircle className="h-3.5 w-3.5" />
+                    Tiếp tục
                   </button>
                 </div>
               )}
 
-              {/* Communication Tiles Grid (24px gap to prevent gaze jitter jumps) */}
+              {/* Communication Tiles Grid — strictly grid-rows-2 h-full filling 100% remaining height */}
               <div
-                className={`grid flex-1 gap-6 ${
-                  isFourTileMode
-                    ? 'grid-cols-1 sm:grid-cols-2'
-                    : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'
+                className={`grid h-full min-h-0 flex-1 grid-rows-2 gap-5 xl:gap-6 ${
+                  isFourTileMode ? 'grid-cols-2' : 'grid-cols-3'
                 }`}
               >
                 {visiblePhrases.map((item) => (
@@ -443,8 +442,8 @@ export function CommunicationBoard({
               </div>
             </section>
 
-            {/* RIGHT COLUMN (32%): Message Output & Recent History */}
-            <div className="lg:w-[32%]">
+            {/* RIGHT COLUMN (32%): Message Output & Compact Recent History locked to h-full */}
+            <div className="h-full min-h-0 w-[32%] overflow-hidden">
               <MessagePanel
                 currentMessage={currentMessage}
                 currentLabel={currentLabel}

@@ -247,3 +247,39 @@ eyespeak/
   - Trong `src/components/CalibrationModal.tsx`, di chuyển thanh HUD hiệu chuẩn vào dải trống giữa hàng 1 (`10%`) và hàng 2 (`50%`) tại `top-[28%]`, đồng thời đặt thẻ hướng dẫn ở dải trống giữa hàng 2 (`50%`) và hàng 3 (`90%`) tại `top-[70%]`, nâng `z-index` của điểm hiệu chuẩn lên `z-40`.
   - Trong `src/index.css`, khi đang mở màn hình hiệu chuẩn (`body.calibrating-gaze`), tạm dịch khung camera preview `140×105px` sang vị trí an toàn (`left: 26%; bottom: 14px` — giữa điểm 7 và điểm 8) để không che khuất điểm số 9 (`90%, 90%`), rồi tự trả về góc dưới bên phải ngay khi hiệu chuẩn xong.
 - **Kết quả:** Cả 9/9 điểm hiệu chuẩn và điểm kiểm tra giữa màn hình đều thông thoáng 100%, đã build (`npm run build`), deploy lên **https://eyespeak.pages.dev** và push lên GitHub `main`.
+
+---
+
+## Vòng 6 — Tối ưu toàn diện Khung hình 100dvh (Không cuộn), Hiệu chuẩn 45 mẫu sạch & Thuật toán Smart Gaze thế hệ mới
+
+- **Thời gian:** 2026-12-12, 01:36 – 01:44 (UTC+7)
+- **Bối cảnh phát hiện từ kiểm thử webcam laptop thực tế:**
+  1. **Tràn chiều cao phải cuộn trang** trên màn hình laptop phổ biến (`1366×768`), làm người dùng ánh mắt không thể với tới các ô phía dưới.
+  2. **Bước hiệu chuẩn hay báo chưa ổn định** do chỉ lấy mẫu rời rạc, đo sai số ngay từ 350ms đầu (mắt chưa kịp đảo về tâm) và đặt ngưỡng laptop quá gắt (`130px`).
+  3. **Khó giữ nhìn đủ 1.5s bằng webcam thật** do chấm ánh nhìn còn rung khi chớp mắt, vùng đệm hẹp và cơ chế reset cứng về `0%` ngay khi mắt hơi lệch mép ô `> 180ms`.
+
+### 1. Giải pháp kỹ thuật đã triển khai
+
+#### A. Khóa chặt toàn bộ giao diện trong đúng 1 màn hình (`100dvh`, tuyệt đối không cuộn)
+- Khóa `html, body, #root` ở `height: 100dvh; width: 100vw; overflow: hidden;` trong `src/index.css`.
+- Áp dụng `h-dvh w-screen overflow-hidden flex flex-col` xuyên suốt cả 4 màn hình:
+  - **Hero Screen (`HeroScreen.tsx` & `GlowingTechEye.tsx`):** Thanh tiêu đề cố định `h-14 shrink-0`, thu gọn spacing và kích thước SVG con mắt đáp ứng theo màn hình để tiêu đề, slogan, 2 CTA và 3 bước nằm trọn vẹn trong 1 khung hình laptop `1366×768`.
+  - **Bảng giao tiếp chính (`TopNavBar.tsx`, `CommunicationBoard.tsx`, `CommunicationTile.tsx`):** Thanh điều hướng gọn 1 hàng cố định `h-14 shrink-0` (bổ sung nút chuyển nhanh **4 ô lớn / 6 ô** ngay trên thanh công cụ); vùng nội dung `flex-1 min-h-0`; lưới ô bên trái dùng `grid-rows-2 h-full min-h-0` tự co giãn 100% chiều cao còn lại mà không sinh thanh cuộn.
+  - **Thẻ THÔNG ĐIỆP (`MessagePanel.tsx` & `SoundwaveVisualizer.tsx`):** Khóa trong `h-full min-h-0 flex flex-col justify-between overflow-hidden`, giới hạn gọn **tối đa 3 câu lịch sử gần nhất** (`truncate`).
+  - **Bàn phím tiếng Việt (`VietnameseKeyboardModal.tsx`) & Hiệu chuẩn (`CalibrationModal.tsx`):** Đều khóa chặt `h-full / h-dvh min-h-0 overflow-hidden`, lưới phím 6×3 dùng `grid-rows-3 h-full` tự co giãn mượt mà.
+
+#### B. Sửa triệt để độ ổn định Hiệu chuẩn 9 điểm & Validation
+- Trong `src/services/webgazerManager.ts`: Luôn tắt `saveDataAcrossSessions(false)`, gỡ `removeMouseEventListeners()` và gọi `clearData()` mỗi khi bắt đầu hiệu chuẩn mới để mô hình hồi quy hoàn toàn sạch, không bị nhiễu bởi dữ liệu cũ hay di chuột ngẫu nhiên.
+- Trong `src/components/CalibrationModal.tsx`:
+  - Thêm bước **Hướng dẫn căn chỉnh đầu giữa khung camera** (`ready_guide`) trước khi bắt đầu 9 điểm, hiển thị trạng thái nhận diện khuôn mặt trực tiếp.
+  - Nâng cấp lấy mẫu theo cụm: mỗi điểm hiệu chuẩn (click 1 lần hoặc tự động giữ nhìn 1.5s) tự động ghi nhận **5 mẫu liên tiếp cách nhau 60ms** qua `recordScreenPosition(x, y, 'click')` → tổng **45 mẫu sạch** cho 9 điểm.
+  - Nâng cấp bước **Validation 2.5s**: bỏ qua **500ms đầu tiên** (thời gian mắt đảo về tâm), tính sai số hoàn toàn trên **tọa độ đã qua lọc Smart Gaze**, và áp dụng ngưỡng thực tế cho webcam laptop: `< 120px` (*Rất tốt*), `120–210px` (*Ổn định — Khuyên dùng*), `> 210px` (*Độ lệch hơi cao — gợi ý chuyển sang 4 ô lớn hoặc ngồi đủ sáng hơn*).
+
+#### C. Nâng cấp thuật toán Smart Gaze (`src/utils/smartGaze.ts`)
+- **Bộ lọc tín hiệu êm hơn:** Tăng cửa sổ **Median Filter từ 5 → 7 mẫu gần nhất** và tinh chỉnh **One Euro Filter (`minCutoff = 0.55`, `beta = 0.003`)** giúp chấm ánh nhìn đứng vững khi nhìn cố định vào ô.
+- **Hút vùng mục tiêu (Magnetic Hit-Testing) & Vùng đệm rộng `30px`:** Mở rộng Hysteresis lên **`30px`** quanh ô đang nhìn; nếu chấm ánh nhìn rơi vào khoảng trống giữa các ô (`<= 56px`), ưu tiên giữ ô đang đếm thay vì cắt ngang (kèm hút mục tiêu nhẹ `16px` ở mép ô khi bắt đầu chọn).
+- **Cơ chế Ân hạn + Giảm dần mượt mà (Grace Period + Decay):** Nếu mắt hơi rung ra ngoài ô dưới **`350ms`**, giữ nguyên tiến trình; nếu rời lâu hơn `350ms`, giảm dần thanh tiến trình về `0` mượt mà (`decaySpeedMultiplier = 1.8`) thay vì hủy đột ngột ngay khung hình đầu tiên. Riêng khi bấm **Tạm dừng** hoặc **mất tín hiệu khuôn mặt** vẫn reset tức thì về `0` để đảm bảo an toàn.
+
+### 2. Kết quả kiểm tra Build
+- **Lệnh kiểm tra:** `npm run build` (`tsc -b && vite build`)
+- **Kết quả:** **Thành công 100%**, `0` lỗi TypeScript và CSS, biên dịch `1.646 modules` trong `2.42s` (`dist/assets/index-*.css` 70.97 kB, `dist/assets/index-*.js` 362.19 kB).

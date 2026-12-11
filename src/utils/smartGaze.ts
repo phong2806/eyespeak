@@ -1,15 +1,17 @@
 /**
- * Smart Gaze Algorithm Module — EyeSpeak AI (Vòng 3)
+ * Smart Gaze Algorithm Module — EyeSpeak AI (Vòng 6 Upgrade)
  *
  * 1. Signal Filter Pipeline:
  *    - Invalid / Out-of-viewport rejection (null, NaN, outside viewport)
- *    - Median Filter (window = 5) to suppress blink spikes & outliers
- *    - One Euro Filter (minCutoff = 1.0, beta = 0.007) for low-latency adaptive smoothing
+ *    - Median Filter (window = 7) to strongly suppress blink spikes & micro-glitches
+ *    - One Euro Filter (minCutoff = 0.55, beta = 0.003) for ultra-steady fixation smoothing
  *
- * 2. Dwell-Time & Hysteresis State Machine:
+ * 2. Magnetic Dwell-Time, Wide Hysteresis & Grace + Smooth Decay State Machine:
  *    - Configurable dwell duration (default 1500ms; range 800ms–3000ms)
- *    - 18px spatial hysteresis margin around the active tile to tolerate micro-jitter
- *    - 180ms leave-grace window; leaving longer, pausing, or face loss immediately resets to 0
+ *    - 30px spatial hysteresis margin around the active tile + magnetic gap priority
+ *    - 350ms Grace Period: brief jitter outside the tile holds progress intact
+ *    - Smooth Decay: leaving > 350ms smoothly decays progress back toward 0 instead of hard snapping
+ *    - Instant safe reset to 0 on Pause or Face Signal Loss
  *    - 2500ms per-tile anti-repeat cooldown after confirmation
  */
 
@@ -45,13 +47,15 @@ export interface TileBounds {
 export interface SmartGazeDwellOptions {
   dwellTimeMs?: number;
   hysteresisPx?: number;
-  leaveGraceMs?: number;
+  gracePeriodMs?: number;
+  decaySpeedMultiplier?: number;
   cooldownMs?: number;
 }
 
 export interface SmartGazeFrameState {
   activeTileId: string | null;
   progress: number;
+  isDecaying: boolean;
   triggeredTileId: string | null;
   triggeredDurationMs: number | null;
   cancelledTileId: string | null;
@@ -70,7 +74,7 @@ class OneEuroFilter1D {
   private prevDx = 0;
   private prevTimeMs: number | null = null;
 
-  constructor(minCutoff = 1.0, beta = 0.007, dCutoff = 1.0) {
+  constructor(minCutoff = 0.55, beta = 0.003, dCutoff = 1.0) {
     this.minCutoff = minCutoff;
     this.beta = beta;
     this.dCutoff = dCutoff;
@@ -90,12 +94,11 @@ class OneEuroFilter1D {
     }
 
     const dtMs = timestampMs - this.prevTimeMs;
-    // Guard against duplicate or reversed timestamps
     if (dtMs <= 0) {
       return this.prevX;
     }
 
-    // If signal paused for a long gap (> 600ms), re-anchor smoothly
+    // Re-anchor smoothly if signal paused for a long gap (> 600ms)
     if (dtMs > 600) {
       this.prevX = value;
       this.prevDx = 0;
@@ -137,7 +140,7 @@ function computeMedian(values: number[]): number {
 
 /**
  * Signal pipeline:
- * Invalid/Out-of-viewport rejection -> Median Filter (5) -> One Euro Filter (1.0, 0.007)
+ * Invalid/Out-of-viewport rejection -> Median Filter (7) -> One Euro Filter (0.55, 0.003)
  */
 export class SmartGazeFilter {
   private readonly medianWindow: number;
@@ -147,9 +150,9 @@ export class SmartGazeFilter {
   private readonly filterY: OneEuroFilter1D;
 
   constructor(options: SmartGazeFilterOptions = {}) {
-    this.medianWindow = options.medianWindow ?? 5;
-    const minCutoff = options.minCutoff ?? 1.0;
-    const beta = options.beta ?? 0.007;
+    this.medianWindow = options.medianWindow ?? 7;
+    const minCutoff = options.minCutoff ?? 0.55;
+    const beta = options.beta ?? 0.003;
     const dCutoff = options.dCutoff ?? 1.0;
 
     this.filterX = new OneEuroFilter1D(minCutoff, beta, dCutoff);
@@ -161,7 +164,6 @@ export class SmartGazeFilter {
     viewportWidth: number,
     viewportHeight: number
   ): FilteredGazePoint | null {
-    // 1. Reject null, undefined, NaN, Infinity, or out-of-viewport coordinates
     if (!input) return null;
     const { x, y } = input;
 
@@ -175,7 +177,7 @@ export class SmartGazeFilter {
 
     const nowMs = input.timestampMs ?? performance.now();
 
-    // 2. Median Filter (window = 5) to reject blink spikes & sudden glitches
+    // Median Filter (window = 7) to cancel blink spikes & erratic jumps
     this.xBuffer.push(x);
     this.yBuffer.push(y);
     if (this.xBuffer.length > this.medianWindow) {
@@ -186,7 +188,7 @@ export class SmartGazeFilter {
     const medianX = computeMedian(this.xBuffer);
     const medianY = computeMedian(this.yBuffer);
 
-    // 3. One Euro Filter (minCutoff = 1.0, beta = 0.007)
+    // One Euro Filter (minCutoff = 0.55, beta = 0.003) for calm, steady fixation
     const smoothX = Math.max(
       0,
       Math.min(viewportWidth, this.filterX.filter(medianX, nowMs))
@@ -227,37 +229,48 @@ function isPointInsideBounds(
   );
 }
 
+function distanceToRect(x: number, y: number, bounds: TileBounds): number {
+  const dx = Math.max(bounds.left - x, 0, x - bounds.right);
+  const dy = Math.max(bounds.top - y, 0, y - bounds.bottom);
+  return Math.hypot(dx, dy);
+}
+
 /**
- * Dwell-time + 18px Hysteresis + 180ms Leave Grace + 2.5s Cooldown Engine
+ * Magnetic Dwell-Time + 30px Hysteresis + 350ms Grace Period + Smooth Decay + 2.5s Cooldown
  */
 export class SmartGazeDwellEngine {
   private readonly hysteresisPx: number;
-  private readonly leaveGraceMs: number;
+  private readonly gracePeriodMs: number;
+  private readonly decaySpeedMultiplier: number;
   private readonly cooldownMs: number;
-  private readonly minCancelThresholdMs = 150;
+  private readonly minCancelThresholdMs = 180;
+  private readonly magneticGapRadiusPx = 56;
 
   private activeTileId: string | null = null;
   private dwellStartedWallMs: number | null = null;
   private dwellAccumulatedMs = 0;
+  private peakAccumulatedMs = 0;
   private lastTickMs: number | null = null;
   private leftZoneAtMs: number | null = null;
   private readonly cooldownUntilMap = new Map<string, number>();
 
   constructor(options: SmartGazeDwellOptions = {}) {
-    this.hysteresisPx = options.hysteresisPx ?? 22;
-    this.leaveGraceMs = options.leaveGraceMs ?? 180;
+    this.hysteresisPx = options.hysteresisPx ?? 30;
+    this.gracePeriodMs = options.gracePeriodMs ?? 350;
+    this.decaySpeedMultiplier = options.decaySpeedMultiplier ?? 1.8;
     this.cooldownMs = options.cooldownMs ?? 2500;
   }
 
   public cancelActiveDwell(): string | null {
     const cancelled =
       this.activeTileId !== null &&
-      this.dwellAccumulatedMs >= this.minCancelThresholdMs
+      this.peakAccumulatedMs >= this.minCancelThresholdMs
         ? this.activeTileId
         : null;
     this.activeTileId = null;
     this.dwellStartedWallMs = null;
     this.dwellAccumulatedMs = 0;
+    this.peakAccumulatedMs = 0;
     this.lastTickMs = null;
     this.leftZoneAtMs = null;
     return cancelled;
@@ -279,6 +292,7 @@ export class SmartGazeDwellEngine {
     }
   ): SmartGazeFrameState {
     let cancelledTileId: string | null = null;
+    let isDecaying = false;
 
     // Purge expired cooldowns
     const activeCooldowns = new Set<string>();
@@ -290,12 +304,13 @@ export class SmartGazeDwellEngine {
       }
     }
 
-    // Immediately cancel & reset dwell if paused, face lost, or no valid point
+    // Safety first: Pause or Face Signal Loss ALWAYS resets immediately to 0
     if (runtime.paused || runtime.faceLost || !point) {
       cancelledTileId = this.cancelActiveDwell();
       return {
         activeTileId: null,
         progress: 0,
+        isDecaying: false,
         triggeredTileId: null,
         triggeredDurationMs: null,
         cancelledTileId,
@@ -304,51 +319,97 @@ export class SmartGazeDwellEngine {
     }
 
     const dwellDuration = Math.max(800, Math.min(3000, runtime.dwellTimeMs));
+    const dt =
+      this.lastTickMs !== null
+        ? Math.max(0, Math.min(120, nowMs - this.lastTickMs))
+        : 0;
+    this.lastTickMs = nowMs;
 
-    // Check active tile with 18px Hysteresis margin & 180ms leave grace
+    // Evaluate active tile with 30px Hysteresis + Magnetic Gap Holding + 350ms Grace + Smooth Decay
     if (this.activeTileId !== null) {
       const currentTile = tiles.find((t) => t.id === this.activeTileId);
 
       if (!currentTile || activeCooldowns.has(this.activeTileId)) {
         cancelledTileId = this.cancelActiveDwell();
       } else {
-        const insideWithHysteresis = isPointInsideBounds(
+        const insideHysteresis = isPointInsideBounds(
           point.x,
           point.y,
           currentTile,
           this.hysteresisPx
         );
 
-        if (insideWithHysteresis) {
-          const dt =
-            this.lastTickMs !== null ? Math.max(0, Math.min(120, nowMs - this.lastTickMs)) : 0;
+        // Check whether gaze fell into empty inter-tile gap (not inside any other tile)
+        const hitOtherTile = tiles.find(
+          (t) =>
+            t.id !== this.activeTileId &&
+            !activeCooldowns.has(t.id) &&
+            isPointInsideBounds(point.x, point.y, t, 0)
+        );
+        const insideMagneticGap =
+          !hitOtherTile &&
+          distanceToRect(point.x, point.y, currentTile) <= this.magneticGapRadiusPx;
+
+        if (insideHysteresis || insideMagneticGap) {
+          // Actively holding gaze on target (or magnetic buffer in inter-tile gap)
           this.dwellAccumulatedMs += dt;
-          this.lastTickMs = nowMs;
+          if (this.dwellAccumulatedMs > this.peakAccumulatedMs) {
+            this.peakAccumulatedMs = this.dwellAccumulatedMs;
+          }
           this.leftZoneAtMs = null;
         } else {
-          // Gaze moved outside 18px hysteresis margin — check 180ms grace window
+          // Gaze left target + magnetic zone
           if (this.leftZoneAtMs === null) {
             this.leftZoneAtMs = nowMs;
           }
-          this.lastTickMs = nowMs;
+          const awayMs = nowMs - this.leftZoneAtMs;
 
-          if (nowMs - this.leftZoneAtMs > this.leaveGraceMs) {
-            cancelledTileId = this.cancelActiveDwell();
+          if (awayMs <= this.gracePeriodMs) {
+            // Grace Period (< 350ms): hold progress steady without resetting
+          } else {
+            // Smooth Decay (> 350ms): gently decay progress back down to 0
+            isDecaying = true;
+            this.dwellAccumulatedMs = Math.max(
+              0,
+              this.dwellAccumulatedMs - dt * this.decaySpeedMultiplier
+            );
+
+            if (this.dwellAccumulatedMs <= 0) {
+              cancelledTileId = this.cancelActiveDwell();
+            }
           }
         }
       }
     }
 
-    // If no active tile is dwelling, test exact bounding rect for a new tile
+    // If no active tile is dwelling, acquire target via exact rect or subtle 14px magnetic capture
     if (this.activeTileId === null) {
-      const hit = tiles.find(
+      let hit = tiles.find(
         (t) => !activeCooldowns.has(t.id) && isPointInsideBounds(point.x, point.y, t, 0)
       );
+
+      // Magnetic Hit-Testing: if gaze lands in a narrow gap between tiles, snap to nearest tile within 16px
+      if (!hit) {
+        let closest: TileBounds | null = null;
+        let closestDist = 16;
+        for (const t of tiles) {
+          if (activeCooldowns.has(t.id)) continue;
+          const dist = distanceToRect(point.x, point.y, t);
+          if (dist < closestDist) {
+            closestDist = dist;
+            closest = t;
+          }
+        }
+        if (closest) {
+          hit = closest;
+        }
+      }
+
       if (hit) {
         this.activeTileId = hit.id;
         this.dwellStartedWallMs = nowMs;
         this.dwellAccumulatedMs = 0;
-        this.lastTickMs = nowMs;
+        this.peakAccumulatedMs = 0;
         this.leftZoneAtMs = null;
       }
     }
@@ -357,6 +418,7 @@ export class SmartGazeDwellEngine {
       return {
         activeTileId: null,
         progress: 0,
+        isDecaying: false,
         triggeredTileId: null,
         triggeredDurationMs: null,
         cancelledTileId,
@@ -374,16 +436,17 @@ export class SmartGazeDwellEngine {
           : dwellDuration;
       this.cooldownUntilMap.set(confirmedId, nowMs + this.cooldownMs);
       activeCooldowns.add(confirmedId);
-      // Confirmed selection is NOT an early cancel
+
       this.activeTileId = null;
       this.dwellStartedWallMs = null;
       this.dwellAccumulatedMs = 0;
-      this.lastTickMs = null;
+      this.peakAccumulatedMs = 0;
       this.leftZoneAtMs = null;
 
       return {
         activeTileId: null,
         progress: 0,
+        isDecaying: false,
         triggeredTileId: confirmedId,
         triggeredDurationMs: wallDurationMs,
         cancelledTileId: null,
@@ -394,6 +457,7 @@ export class SmartGazeDwellEngine {
     return {
       activeTileId: this.activeTileId,
       progress,
+      isDecaying,
       triggeredTileId: null,
       triggeredDurationMs: null,
       cancelledTileId,
@@ -424,7 +488,6 @@ export function playSmartGazeChime(): void {
 
     const now = sharedAudioCtx.currentTime;
 
-    // Primary crystalline bell tone (C6 = 1046.5Hz)
     const osc1 = sharedAudioCtx.createOscillator();
     const gain1 = sharedAudioCtx.createGain();
     osc1.type = 'sine';
@@ -438,7 +501,6 @@ export function playSmartGazeChime(): void {
     osc1.start(now);
     osc1.stop(now + 0.38);
 
-    // Subtle bright harmonic shimmer (E6 = 1318.5Hz)
     const osc2 = sharedAudioCtx.createOscillator();
     const gain2 = sharedAudioCtx.createGain();
     osc2.type = 'triangle';
