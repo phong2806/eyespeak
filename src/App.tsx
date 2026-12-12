@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { CalibrationCompletionPayload } from './components/CalibrationModal';
 import { CommunicationBoard } from './components/CommunicationBoard';
 import { HeroScreen } from './components/HeroScreen';
@@ -225,7 +225,7 @@ export function App() {
     setView('hero');
   };
 
-  const handleTogglePause = () => {
+  const handleTogglePause = useCallback(() => {
     if (trackingStatus === 'paused') {
       setTrackingStatus(statusBeforePause);
       if (webgazer.engineState === 'paused') {
@@ -238,7 +238,35 @@ export function App() {
         webgazer.pauseCamera();
       }
     }
-  };
+  }, [trackingStatus, statusBeforePause, webgazer]);
+
+  // Quick presenter shortcut: press Space on the Communication Board to instantly Pause/Resume eye tracking
+  useEffect(() => {
+    if (view !== 'board') return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      // Do not hijack Space while a modal dialog (Calibration / Settings / Metrics) is open
+      if (document.querySelector('[role="dialog"]')) {
+        return;
+      }
+      e.preventDefault();
+      handleTogglePause();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [view, handleTogglePause]);
 
   const handleCompleteCalibration = (payload: CalibrationCompletionPayload) => {
     setTrackingStatus('calibrated');

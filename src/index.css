@@ -254,9 +254,14 @@ body.hide-webgazer-preview #webgazerVideoContainer {
   border-color: #13A67B !important;
 }
 
-[data-gaze-tile][data-gaze-cooldown="true"] {
+[data-gaze-tile][data-gaze-cooldown="true"]:not([data-gaze-solid="true"]) {
   border-color: rgba(19, 166, 123, 0.72) !important;
   background-color: rgba(19, 166, 123, 0.05) !important;
+}
+
+[data-gaze-tile][data-gaze-solid="true"][data-gaze-cooldown="true"] {
+  border-color: #13A67B !important;
+  box-shadow: 0 0 0 3px rgba(19, 166, 123, 0.45) !important;
 }
 
 [data-gaze-cooldown-badge] {

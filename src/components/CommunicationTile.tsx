@@ -72,7 +72,7 @@ const ACCENT_STYLES: Record<
 };
 
 function TileIcon({ icon, largeMode }: { icon: PhraseItem['icon']; largeMode: boolean }) {
-  const cls = largeMode ? 'h-11 w-11 sm:h-12 sm:w-12' : 'h-9 w-9 sm:h-10 sm:w-10';
+  const cls = largeMode ? 'h-9 w-9 xl:h-11 xl:w-11' : 'h-7 w-7 xl:h-9 xl:w-9';
   switch (icon) {
     case 'water':
       return <Droplets className={cls} />;
@@ -102,8 +102,6 @@ export function CommunicationTile({
 
   const handleClick = () => {
     if (isPaused) return;
-    // In Demo (Mouse) mode, mouse coordinates run strictly through Smart Gaze 1.5s dwell
-    // so live demonstrations transparently show the real dwell & hysteresis mechanism.
     if (isDemoMode) return;
     onTrigger(item, 'click');
   };
@@ -115,7 +113,7 @@ export function CommunicationTile({
       disabled={isPaused}
       onClick={handleClick}
       className={`group relative flex h-full min-h-0 w-full flex-col justify-between overflow-hidden rounded-3xl border-2 bg-white text-left shadow-md shadow-[#0B1F3A]/[0.05] transition-all duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#00C2FF]/45 ${
-        largeMode ? 'p-5 xl:p-7' : 'p-4 xl:p-6'
+        largeMode ? 'p-5 xl:p-7' : 'p-4 xl:p-5'
       } ${
         isPaused
           ? 'cursor-not-allowed border-slate-200 opacity-60'
@@ -124,102 +122,109 @@ export function CommunicationTile({
             : `cursor-pointer border-slate-200/85 ${style.borderHover} hover:shadow-xl hover:shadow-[#126EBD]/10`
       }`}
     >
-      {/* Top Row: Icon + Status / Smart Gaze SVG Progress Ring */}
+      {/* Top Row: Icon + Status Pills */}
       <div className="flex w-full shrink-0 items-start justify-between gap-2">
         <div
-          className={`flex items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105 ${
-            largeMode ? 'h-14 w-14 xl:h-18 xl:w-18' : 'h-12 w-12 xl:h-15 xl:w-15'
+          className={`flex shrink-0 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105 ${
+            largeMode ? 'h-14 w-14 xl:h-16 xl:w-16' : 'h-12 w-12 xl:h-14 xl:w-14'
           } ${style.iconBox}`}
         >
           <TileIcon icon={item.icon} largeMode={largeMode} />
         </div>
 
-        <div className="relative flex flex-col items-end gap-1.5">
-          <span className={`rounded-full px-3 py-1 text-xs font-bold ${style.badge}`}>
+        <div className="flex flex-col items-end gap-1">
+          <span
+            className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold xl:text-xs ${style.badge}`}
+          >
             {item.subtitle}
           </span>
 
-          {/* 2.5s Cooldown "Đã chọn" Pill (controlled via DOM attribute data-gaze-cooldown) */}
+          {/* 2.5s Cooldown "Đã chọn" Pill (single-line, controlled via DOM attribute) */}
           <span
             data-gaze-cooldown-badge="true"
-            className="inline-flex items-center gap-1 rounded-full bg-[#13A67B] px-2.5 py-1 text-[11px] font-extrabold text-white shadow-sm"
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#13A67B] px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-sm"
           >
-            <CheckCircle2 className="h-3.5 w-3.5" />
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
             Đã chọn
           </span>
 
           {isSpeakingThis && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#126EBD] px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
-              <Volume2 className="h-3.5 w-3.5 animate-pulse" />
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#126EBD] px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+              <Volume2 className="h-3.5 w-3.5 shrink-0 animate-pulse" />
               Đang đọc
             </span>
           )}
         </div>
       </div>
 
-      {/* Enlarged High-Visibility Smart Gaze SVG Progress Ring (visible from afar; 0 React re-renders) */}
-      <div
-        data-gaze-ring-wrap={item.id}
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-4 z-20 flex h-22 w-22 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#00C2FF]/65 bg-[#0B1F3A]/95 shadow-[0_0_28px_rgba(0,194,255,0.68),0_10px_24px_rgba(11,31,58,0.45)] backdrop-blur-sm transition-opacity duration-150 sm:right-5 sm:h-24 sm:w-24"
-        style={{ opacity: 0 }}
-      >
-        <svg
-          className="h-full w-full -rotate-90 drop-shadow-[0_0_8px_rgba(0,194,255,0.85)]"
-          viewBox="0 0 88 88"
-        >
-          <circle
-            cx="44"
-            cy="44"
-            r={TILE_DWELL_RING_RADIUS}
-            fill="none"
-            stroke="rgba(255,255,255,0.22)"
-            strokeWidth="7"
-          />
-          <circle
-            data-gaze-ring-circle={item.id}
-            cx="44"
-            cy="44"
-            r={TILE_DWELL_RING_RADIUS}
-            fill="none"
-            stroke="#00C2FF"
-            strokeWidth="7.5"
-            strokeLinecap="round"
-            strokeDasharray={TILE_DWELL_RING_CIRCUMFERENCE}
-            strokeDashoffset={TILE_DWELL_RING_CIRCUMFERENCE}
-          />
-        </svg>
-        <div className="absolute flex flex-col items-center justify-center leading-none">
-          <span
-            data-gaze-ring-text={item.id}
-            className="font-mono text-lg font-extrabold text-white sm:text-xl"
-          >
-            0%
-          </span>
-          <span className="mt-0.5 text-[8px] font-extrabold tracking-widest text-[#7AE7FF]">
-            GIỮ NHÌN
-          </span>
-        </div>
-      </div>
-
-      {/* Bottom Row: Label + Spoken Preview */}
-      <div className="mt-2 min-h-0 pr-22 xl:pr-24">
+      {/* Bottom Row: Full-width Untruncated Label + Clear Spoken Preview */}
+      <div className="mt-2 w-full min-h-0">
         <h3
-          className={`truncate font-extrabold tracking-tight text-[#0B1F3A] ${
-            largeMode ? 'text-2xl xl:text-3xl' : 'text-lg sm:text-xl xl:text-2xl'
+          className={`leading-tight font-extrabold tracking-tight text-[#0B1F3A] ${
+            largeMode
+              ? 'text-2xl xl:text-3xl'
+              : 'text-lg sm:text-xl xl:text-2xl'
           }`}
         >
           {item.label}
         </h3>
         <p
-          className={`mt-1 line-clamp-2 font-medium text-slate-600 ${
-            largeMode ? 'text-sm xl:text-base' : 'text-xs sm:text-sm xl:text-[15px]'
+          className={`mt-1 line-clamp-2 leading-snug font-medium text-slate-600 ${
+            largeMode ? 'text-sm xl:text-base' : 'text-xs xl:text-sm'
           }`}
         >
           {item.isKeyboard
-            ? 'Mở bàn phím tiếng Việt để tự ghép câu giao tiếp'
+            ? 'Mở bàn phím tiếng Việt điều khiển bằng mắt'
             : `“${item.spokenText}”`}
         </p>
+      </div>
+
+      {/* Enlarged High-Visibility Smart Gaze SVG Progress Ring:
+          Hidden when idle (never steals text width!), floats boldly centered when dwelling */}
+      <div
+        data-gaze-ring-wrap={item.id}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#0B1F3A]/18 backdrop-blur-[1px] transition-opacity duration-150"
+        style={{ opacity: 0 }}
+      >
+        <div className="relative flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#00C2FF]/80 bg-[#0B1F3A]/94 shadow-[0_0_32px_rgba(0,194,255,0.75),0_12px_28px_rgba(11,31,58,0.5)]">
+          <svg
+            className="h-full w-full -rotate-90 drop-shadow-[0_0_8px_rgba(0,194,255,0.85)]"
+            viewBox="0 0 88 88"
+          >
+            <circle
+              cx="44"
+              cy="44"
+              r={TILE_DWELL_RING_RADIUS}
+              fill="none"
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth="7"
+            />
+            <circle
+              data-gaze-ring-circle={item.id}
+              cx="44"
+              cy="44"
+              r={TILE_DWELL_RING_RADIUS}
+              fill="none"
+              stroke="#00C2FF"
+              strokeWidth="7.5"
+              strokeLinecap="round"
+              strokeDasharray={TILE_DWELL_RING_CIRCUMFERENCE}
+              strokeDashoffset={TILE_DWELL_RING_CIRCUMFERENCE}
+            />
+          </svg>
+          <div className="absolute flex flex-col items-center justify-center leading-none">
+            <span
+              data-gaze-ring-text={item.id}
+              className="font-mono text-xl font-extrabold text-white"
+            >
+              0%
+            </span>
+            <span className="mt-0.5 text-[8px] font-extrabold tracking-widest text-[#7AE7FF]">
+              GIỮ NHÌN
+            </span>
+          </div>
+        </div>
       </div>
 
       {/* Bottom Smart Gaze Progress Bar (enlarged 12px bar for distance legibility) */}

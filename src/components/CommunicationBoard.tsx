@@ -88,6 +88,9 @@ function resolveTargetLabel(tileId: string): string {
   if (tileId.startsWith('kb:')) {
     return describeKeyboardTileId(tileId);
   }
+  if (tileId === 'board:action:replay') return 'Đọc lại thông điệp';
+  if (tileId === 'board:page:0') return '4 ô lớn — Trang 1';
+  if (tileId === 'board:page:1') return '4 ô lớn — Trang 2';
   const found = COMMUNICATION_PHRASES.find((p) => p.id === tileId);
   return found ? found.label : tileId;
 }
@@ -186,6 +189,20 @@ export function CommunicationBoard({
 
   const handleGazeTriggerById = useCallback(
     (tileId: string, durationMs: number) => {
+      if (tileId === 'board:action:replay') {
+        onReplay();
+        return;
+      }
+      if (tileId === 'board:page:0') {
+        setFourTilePage(0);
+        onRecordGazeKeySelection('4 ô lớn — Trang 1', durationMs);
+        return;
+      }
+      if (tileId === 'board:page:1') {
+        setFourTilePage(1);
+        onRecordGazeKeySelection('4 ô lớn — Trang 2', durationMs);
+        return;
+      }
       if (tileId.startsWith('kb:')) {
         keyEventSeqRef.current += 1;
         setLastGazeKeyEvent({ tileId, seq: keyEventSeqRef.current });
@@ -199,7 +216,7 @@ export function CommunicationBoard({
       if (!target) return;
       handleTileTrigger(target, 'dwell', durationMs);
     },
-    [handleTileTrigger, onRecordGazeKeySelection]
+    [handleTileTrigger, onRecordGazeKeySelection, onReplay]
   );
 
   const handleGazeEarlyCancel = useCallback(
@@ -305,30 +322,48 @@ export function CommunicationBoard({
                 {/* Quick 2x2 pagination & layout badge */}
                 <div className="flex items-center gap-2">
                   {isFourTileMode && (
-                    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-0.5 shadow-2xs">
+                    <div className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
                       <button
                         type="button"
+                        data-gaze-tile={fourTilePage === 0 ? undefined : 'board:page:0'}
+                        data-gaze-solid={fourTilePage === 0 ? 'true' : undefined}
                         onClick={() => setFourTilePage(0)}
-                        className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                        className={`relative inline-flex items-center gap-1 overflow-hidden rounded-lg border border-transparent px-3 py-1.5 text-xs font-extrabold transition ${
                           fourTilePage === 0
-                            ? 'bg-[#126EBD] text-white'
-                            : 'text-slate-600 hover:bg-slate-100'
+                            ? 'cursor-default bg-[#126EBD] text-white'
+                            : 'cursor-pointer bg-slate-50 text-slate-700 hover:bg-slate-100'
                         }`}
                       >
-                        <ChevronLeft className="h-3 w-3" />
-                        Trang 1
+                        <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
+                        <span className="whitespace-nowrap">Trang 1</span>
+                        {fourTilePage !== 0 && (
+                          <span
+                            data-gaze-progress="board:page:0"
+                            className="pointer-events-none absolute bottom-0 left-0 h-1 bg-[#00C2FF]"
+                            style={{ width: '0%' }}
+                          />
+                        )}
                       </button>
                       <button
                         type="button"
+                        data-gaze-tile={fourTilePage === 1 ? undefined : 'board:page:1'}
+                        data-gaze-solid={fourTilePage === 1 ? 'true' : undefined}
                         onClick={() => setFourTilePage(1)}
-                        className={`inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                        className={`relative inline-flex items-center gap-1 overflow-hidden rounded-lg border border-transparent px-3 py-1.5 text-xs font-extrabold transition ${
                           fourTilePage === 1
-                            ? 'bg-[#126EBD] text-white'
-                            : 'text-slate-600 hover:bg-slate-100'
+                            ? 'cursor-default bg-[#126EBD] text-white'
+                            : 'cursor-pointer bg-slate-50 text-slate-700 hover:bg-slate-100'
                         }`}
                       >
-                        Trang 2
-                        <ChevronRight className="h-3 w-3" />
+                        <span className="whitespace-nowrap">Trang 2 (Bàn phím)</span>
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+                        {fourTilePage !== 1 && (
+                          <span
+                            data-gaze-progress="board:page:1"
+                            className="pointer-events-none absolute bottom-0 left-0 h-1 bg-[#00C2FF]"
+                            style={{ width: '0%' }}
+                          />
+                        )}
                       </button>
                     </div>
                   )}

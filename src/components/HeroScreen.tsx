@@ -18,8 +18,7 @@ const WORKFLOW_STEPS = [
   {
     step: '01',
     title: 'Hiệu chuẩn 9 điểm',
-    description:
-      'Định vị nhanh góc nhìn qua 45 mẫu sạch trên 9 điểm chuẩn, giữ kết nối webcam liên tục.',
+    description: 'Thu 45 mẫu sạch trên 9 điểm chuẩn, giữ webcam liên tục.',
     icon: Crosshair,
     accentBg: 'bg-[#126EBD]/10 text-[#126EBD] border-[#126EBD]/20',
     badgeColor: 'bg-[#126EBD]',
@@ -27,8 +26,7 @@ const WORKFLOW_STEPS = [
   {
     step: '02',
     title: 'Giữ nhìn 1.5s',
-    description:
-      'Tập trung ánh mắt vào ô nhu cầu với thuật toán Smart Gaze mượt mà, chống rung & tránh chọn nhầm.',
+    description: 'Lọc mượt Smart Gaze chống rung mắt và tránh chọn nhầm.',
     icon: Timer,
     accentBg: 'bg-[#00C2FF]/12 text-[#0B6A8E] border-[#00C2FF]/30',
     badgeColor: 'bg-[#00A8DE]',
@@ -36,8 +34,7 @@ const WORKFLOW_STEPS = [
   {
     step: '03',
     title: 'Phát giọng nói tiếng Việt',
-    description:
-      'Tự động đọc to câu thoại bằng tiếng Việt tự nhiên qua Web Speech API kèm sóng âm trực quan.',
+    description: 'Đọc câu thoại tiếng Việt tự nhiên kèm sóng âm trực quan.',
     icon: Volume2,
     accentBg: 'bg-[#13A67B]/12 text-[#13A67B] border-[#13A67B]/25',
     badgeColor: 'bg-[#13A67B]',
@@ -170,7 +167,7 @@ export function HeroScreen({ onStartNormal, onStartDemo }: HeroScreenProps) {
                   <h3 className="text-sm font-extrabold text-[#0B1F3A] xl:text-base">
                     {item.title}
                   </h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600 xl:text-sm">
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 xl:text-sm">
                     {item.description}
                   </p>
 

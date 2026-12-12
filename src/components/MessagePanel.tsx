@@ -64,11 +64,11 @@ export function MessagePanel({
               <MessageSquareText className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#126EBD]">
+              <h2 className="whitespace-nowrap text-xs font-extrabold uppercase tracking-[0.16em] text-[#126EBD]">
                 THÔNG ĐIỆP
               </h2>
               <p className="truncate text-[11px] font-medium text-slate-500">
-                {currentLabel || 'Chờ chọn nhu cầu giao tiếp'}
+                {currentLabel || 'Chờ chọn nhu cầu'}
               </p>
             </div>
           </div>
@@ -115,15 +115,24 @@ export function MessagePanel({
             <button
               type="button"
               disabled={!hasMessage}
+              data-gaze-tile={hasMessage ? 'board:action:replay' : undefined}
+              data-gaze-solid="true"
               onClick={onReplay}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold transition ${
+              className={`relative flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-transparent px-4 py-2.5 text-sm font-extrabold transition ${
                 hasMessage
                   ? 'cursor-pointer bg-[#126EBD] text-white shadow-md shadow-[#126EBD]/25 hover:bg-[#0E5DA2]'
                   : 'cursor-not-allowed bg-slate-200 text-slate-400'
               }`}
             >
-              <RotateCcw className="h-4 w-4" />
-              <span>Đọc lại</span>
+              <RotateCcw className="h-4 w-4 shrink-0" />
+              <span className="whitespace-nowrap">Đọc lại</span>
+              {hasMessage && (
+                <span
+                  data-gaze-progress="board:action:replay"
+                  className="pointer-events-none absolute bottom-0 left-0 h-1.5 bg-[#00C2FF]"
+                  style={{ width: '0%' }}
+                />
+              )}
             </button>
 
             {isSpeaking && (

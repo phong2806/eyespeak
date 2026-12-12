@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -151,6 +151,15 @@ export function VietnameseKeyboardModal({
   const [text, setText] = useState('');
   const [page, setPage] = useState<0 | 1>(0);
   const [lastSpokenFeedback, setLastSpokenFeedback] = useState<string | null>(null);
+  const outputScrollRef = useRef<HTMLDivElement | null>(null);
+
+  // Always keep newly typed characters visible at the right end
+  useEffect(() => {
+    const el = outputScrollRef.current;
+    if (el) {
+      el.scrollLeft = el.scrollWidth;
+    }
+  }, [text]);
 
   const appendChar = useCallback((char: string) => {
     setText((prev) => {
@@ -290,11 +299,14 @@ export function VietnameseKeyboardModal({
               )}
             </div>
 
-            <div className="min-h-[34px] truncate text-xl font-extrabold tracking-tight text-[#0B1F3A] xl:text-2xl">
+            <div
+              ref={outputScrollRef}
+              className="flex min-h-[34px] items-center overflow-x-auto whitespace-nowrap text-xl font-extrabold tracking-tight text-[#0B1F3A] xl:text-2xl"
+            >
               {text ? (
                 <>
                   <span>{text}</span>
-                  <span className="ml-0.5 inline-block h-6 w-0.5 animate-pulse bg-[#00C2FF] align-middle" />
+                  <span className="ml-0.5 inline-block h-6 w-0.5 shrink-0 animate-pulse bg-[#00C2FF] align-middle" />
                 </>
               ) : (
                 <span className="text-slate-400">
@@ -304,44 +316,50 @@ export function VietnameseKeyboardModal({
             </div>
           </div>
 
-          {/* Gaze-controllable Page Switcher */}
+          {/* Gaze-controllable Page Switcher (only the inactive page tab accepts gaze so active tab never re-triggers) */}
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              data-gaze-tile="kb:action:page1"
+              data-gaze-tile={page === 0 ? undefined : 'kb:action:page1'}
+              data-gaze-solid={page === 0 ? 'true' : undefined}
               onClick={() => handleManualClick('kb:action:page1')}
-              className={`relative flex cursor-pointer items-center gap-1 overflow-hidden rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold transition xl:text-sm ${
+              className={`relative flex items-center gap-1 overflow-hidden rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold transition xl:text-sm ${
                 page === 0
-                  ? 'border-[#126EBD] bg-[#126EBD] text-white shadow-sm'
-                  : 'border-slate-200 bg-[#F4F8FC] text-[#0B1F3A] hover:border-[#126EBD]/50'
+                  ? 'cursor-default border-[#126EBD] bg-[#126EBD] text-white shadow-sm'
+                  : 'cursor-pointer border-slate-200 bg-[#F4F8FC] text-[#0B1F3A] hover:border-[#126EBD]/50'
               }`}
             >
-              <ChevronLeft className="h-4 w-4" />
-              <span>Trang 1 (A–N)</span>
-              <span
-                data-gaze-progress="kb:action:page1"
-                className="pointer-events-none absolute bottom-0 left-0 h-1.5 bg-[#00C2FF]"
-                style={{ width: '0%' }}
-              />
+              <ChevronLeft className="h-4 w-4 shrink-0" />
+              <span className="whitespace-nowrap">Trang 1 (A–N)</span>
+              {page !== 0 && (
+                <span
+                  data-gaze-progress="kb:action:page1"
+                  className="pointer-events-none absolute bottom-0 left-0 h-1.5 bg-[#00C2FF]"
+                  style={{ width: '0%' }}
+                />
+              )}
             </button>
 
             <button
               type="button"
-              data-gaze-tile="kb:action:page2"
+              data-gaze-tile={page === 1 ? undefined : 'kb:action:page2'}
+              data-gaze-solid={page === 1 ? 'true' : undefined}
               onClick={() => handleManualClick('kb:action:page2')}
-              className={`relative flex cursor-pointer items-center gap-1 overflow-hidden rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold transition xl:text-sm ${
+              className={`relative flex items-center gap-1 overflow-hidden rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold transition xl:text-sm ${
                 page === 1
-                  ? 'border-[#126EBD] bg-[#126EBD] text-white shadow-sm'
-                  : 'border-slate-200 bg-[#F4F8FC] text-[#0B1F3A] hover:border-[#126EBD]/50'
+                  ? 'cursor-default border-[#126EBD] bg-[#126EBD] text-white shadow-sm'
+                  : 'cursor-pointer border-slate-200 bg-[#F4F8FC] text-[#0B1F3A] hover:border-[#126EBD]/50'
               }`}
             >
-              <span>Trang 2 (O–Y & Dấu)</span>
-              <ChevronRight className="h-4 w-4" />
-              <span
-                data-gaze-progress="kb:action:page2"
-                className="pointer-events-none absolute bottom-0 left-0 h-1.5 bg-[#00C2FF]"
-                style={{ width: '0%' }}
-              />
+              <span className="whitespace-nowrap">Trang 2 (O–Y &amp; Dấu)</span>
+              <ChevronRight className="h-4 w-4 shrink-0" />
+              {page !== 1 && (
+                <span
+                  data-gaze-progress="kb:action:page2"
+                  className="pointer-events-none absolute bottom-0 left-0 h-1.5 bg-[#00C2FF]"
+                  style={{ width: '0%' }}
+                />
+              )}
             </button>
           </div>
         </div>
@@ -459,11 +477,12 @@ export function VietnameseKeyboardModal({
           <button
             type="button"
             data-gaze-tile="kb:action:speak"
+            data-gaze-solid="true"
             onClick={() => handleManualClick('kb:action:speak')}
             className="relative flex h-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-[#13A67B] bg-[#13A67B] px-3 text-sm font-extrabold text-white shadow-md shadow-[#13A67B]/25 transition xl:text-base"
           >
-            <Volume2 className="h-4 w-4 xl:h-5 xl:w-5" />
-            <span>Đọc câu</span>
+            <Volume2 className="h-4 w-4 shrink-0 xl:h-5 xl:w-5" />
+            <span className="whitespace-nowrap">Đọc câu</span>
             <span
               data-gaze-progress="kb:action:speak"
               className="pointer-events-none absolute bottom-0 left-0 h-2 bg-[#00C2FF]"
@@ -477,8 +496,8 @@ export function VietnameseKeyboardModal({
             onClick={() => handleManualClick('kb:action:clear')}
             className="relative flex h-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-rose-300 bg-rose-50 px-3 text-sm font-extrabold text-rose-700 shadow-xs transition xl:text-base"
           >
-            <Trash2 className="h-4 w-4 xl:h-5 xl:w-5" />
-            <span>Xóa hết</span>
+            <Trash2 className="h-4 w-4 shrink-0 xl:h-5 xl:w-5" />
+            <span className="whitespace-nowrap">Xóa hết</span>
             <span
               data-gaze-progress="kb:action:clear"
               className="pointer-events-none absolute bottom-0 left-0 h-2 bg-rose-500"
@@ -489,11 +508,12 @@ export function VietnameseKeyboardModal({
           <button
             type="button"
             data-gaze-tile="kb:action:back"
+            data-gaze-solid="true"
             onClick={() => handleManualClick('kb:action:back')}
-            className="relative flex h-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-[#0B1F3A] bg-[#0B1F3A] px-3 text-sm font-extrabold text-white shadow-md transition xl:text-base"
+            className="relative flex h-full cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-2xl border-2 border-[#0B1F3A] bg-[#0B1F3A] px-3 text-sm font-extrabold text-white shadow-md transition xl:text-base"
           >
             <ArrowLeft className="h-4 w-4 shrink-0 text-[#00C2FF] xl:h-5 xl:w-5" />
-            <span className="truncate">Quay lại bảng chính</span>
+            <span className="whitespace-nowrap">Về bảng chính</span>
             <span
               data-gaze-progress="kb:action:back"
               className="pointer-events-none absolute bottom-0 left-0 h-2 bg-[#00C2FF]"

@@ -171,9 +171,9 @@ export function GlowingTechEye() {
         <path d="M 234 228 L 246 228 L 246 216" fill="none" stroke="#13A67B" strokeWidth="2.5" strokeLinecap="round" />
       </svg>
 
-      {/* Floating micro status pills */}
-      <div className="absolute -bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#00C2FF]/40 bg-[#0B1F3A]/95 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur">
-        <span className="h-2 w-2 rounded-full bg-[#13A67B] shadow-[0_0_8px_#13A67B]" />
+      {/* Floating micro status pill (single-line, never wraps) */}
+      <div className="absolute -bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[#00C2FF]/40 bg-[#0B1F3A]/95 px-3.5 py-1 text-[11px] font-semibold text-white shadow-lg backdrop-blur">
+        <span className="h-2 w-2 shrink-0 rounded-full bg-[#13A67B] shadow-[0_0_8px_#13A67B]" />
         <span className="tracking-wide">GAZE AI ENGINE READY</span>
       </div>
     </div>

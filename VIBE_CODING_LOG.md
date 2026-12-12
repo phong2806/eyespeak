@@ -283,3 +283,30 @@ eyespeak/
 ### 2. Kết quả kiểm tra Build
 - **Lệnh kiểm tra:** `npm run build` (`tsc -b && vite build`)
 - **Kết quả:** **Thành công 100%**, `0` lỗi TypeScript và CSS, biên dịch `1.646 modules` trong `2.42s` (`dist/assets/index-*.css` 70.97 kB, `dist/assets/index-*.js` 362.19 kB).
+
+---
+
+## Vòng 7 — Kiểm thử tiền thi đấu (1280×720) & Tinh chỉnh hoàn thiện trình diễn
+
+- **Thời gian:** 2026-12-12, 20:38 – 20:42 (UTC+7)
+- **Mục tiêu:** Khắc phục toàn bộ các điểm gãy hiển thị phát hiện khi kiểm thử trực tiếp bản live trên kích thước màn hình laptop/máy chiếu `1280×720`, đồng thời bổ sung khả năng điều khiển **100% không chạm tay (hands-free)** và phím tắt trình diễn cho Ban Giám khảo.
+
+### 1. Các cải tiến đã thực hiện
+1. **Khắc phục triệt để cắt chữ trên lưới 6 ô & 4 ô lớn ở `1280×720` (`src/components/CommunicationTile.tsx`):**
+   - Gỡ bỏ `pr-22` và `truncate` trên tiêu đề ô để toàn bộ nhãn (*Uống nước*, *Tôi bị đau*, *Cần giúp đỡ*, *Tôi đói*, *Gọi người thân*, *Bàn phím*) hiển thị trọn vẹn 100% chiều rộng ô.
+   - Cho vòng tròn tiến trình giữ nhìn SVG `96×96px` chỉ xuất hiện nổi giữa tâm ô khi đang giữ nhìn (khi chờ không chiếm diện tích chữ), thêm `whitespace-nowrap` cho nhãn *"Đã chọn"* / *"Đang đọc"*.
+2. **Sửa tràn ngang thanh điều hướng TopNavBar ở `1280×720` (`src/components/TopNavBar.tsx`):**
+   - Tối ưu nhãn đáp ứng (`Hiệu chuẩn 9đ`, `4 ô lớn / 6 ô`, `Tạm dừng`, `Cài đặt`, `Số liệu`, `Demo (Chuột)` ở `≤1280px` và mở rộng đầy đủ ở `2xl`), bỏ thanh cuộn ngang để mọi nút kể cả công tắc **Demo (Chuột)** luôn hiển thị đầy đủ trên 1 dòng duy nhất.
+3. **Hoàn thiện Hero Screen & Favicon (`index.html`, `GlowingTechEye.tsx`, `HeroScreen.tsx`):**
+   - Bổ sung SVG Favicon con mắt công nghệ EyeSpeak AI và `<meta name="description">` vào `index.html`.
+   - Thêm `whitespace-nowrap` cho nhãn `GAZE AI ENGINE READY` và rút gọn mô tả 3 bước để không bị cắt `...`.
+4. **Hoàn thiện Bàn phím tiếng Việt (`VietnameseKeyboardModal.tsx`, `src/index.css`):**
+   - Tự động cuộn ngang theo ký tự mới gõ ở khung hiển thị câu (`scrollLeft = scrollWidth`) thay vì cắt mất đuôi bằng `truncate`.
+   - Đổi nút góc phải sang *"Về bảng chính"* hiển thị trọn vẹn không cắt chữ; bảo vệ độ tương phản nút nền đậm (`data-gaze-solid="true"`) trong trạng thái cooldown; vô hiệu hóa kích hoạt lặp lại trên tab trang đang mở.
+5. **100% Hands-Free & Phím tắt trình diễn (`CommunicationBoard.tsx`, `MessagePanel.tsx`, `App.tsx`):**
+   - Gắn Smart Gaze (`data-gaze-tile`) cho nút **Chuyển trang (Trang 1 / Trang 2)** ở chế độ 4 ô lớn và nút **Đọc lại** trong thẻ `THÔNG ĐIỆP` để người dùng điều khiển hoàn toàn bằng ánh mắt.
+   - Bổ sung **phím tắt `Space`** trên Bảng giao tiếp chính để người thuyết trình bấm tạm dừng / tiếp tục theo dõi mắt tức thì khi trả lời Ban Giám khảo.
+
+### 2. Kết quả Build & Triển khai
+- `npm run build` (`tsc -b && vite build`): **0 lỗi TypeScript & CSS** (`1.646 modules`, `3.11s`).
+- Đã push lên GitHub `main` và deploy lại bản hoàn thiện lên **https://eyespeak.pages.dev**.
