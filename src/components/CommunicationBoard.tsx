@@ -175,16 +175,9 @@ export function CommunicationBoard({
 
   const handleTileTrigger = useCallback(
     (item: PhraseItem, triggerType: 'click' | 'dwell', durationMs?: number) => {
-      if (item.isKeyboard) {
-        setIsKeyboardOpen(true);
-        if (triggerType === 'dwell' && durationMs !== undefined) {
-          onRecordGazeKeySelection(item.label, durationMs);
-        }
-        return;
-      }
       onTriggerPhrase(item, triggerType, durationMs);
     },
-    [onTriggerPhrase, onRecordGazeKeySelection]
+    [onTriggerPhrase]
   );
 
   const handleGazeTriggerById = useCallback(
@@ -256,10 +249,12 @@ export function CommunicationBoard({
         status={status}
         layout={settings.layout}
         isDemoMode={isDemoMode}
+        isKeyboardOpen={isKeyboardOpen}
         onGoHome={onGoHome}
         onOpenCalibration={() => setIsCalibrationOpen(true)}
         onTogglePause={onTogglePause}
         onToggleLayout={handleToggleLayout}
+        onToggleKeyboard={() => setIsKeyboardOpen((prev) => !prev)}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onOpenMetrics={() => setIsMetricsOpen(true)}
         onToggleDemoMode={onToggleDemoMode}
@@ -355,7 +350,7 @@ export function CommunicationBoard({
                             : 'cursor-pointer bg-slate-50 text-slate-700 hover:bg-slate-100'
                         }`}
                       >
-                        <span className="whitespace-nowrap">Trang 2 (Bàn phím)</span>
+                        <span className="whitespace-nowrap">Trang 2 (Thêm)</span>
                         <ChevronRight className="h-3.5 w-3.5 shrink-0" />
                         {fourTilePage !== 1 && (
                           <span

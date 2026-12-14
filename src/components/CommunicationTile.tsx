@@ -1,9 +1,9 @@
 import {
+  Bath,
   CheckCircle2,
   Droplets,
   HandHelping,
   HeartPulse,
-  Keyboard,
   PhoneCall,
   Utensils,
   Volume2,
@@ -84,8 +84,8 @@ function TileIcon({ icon, largeMode }: { icon: PhraseItem['icon']; largeMode: bo
       return <Utensils className={cls} />;
     case 'family':
       return <PhoneCall className={cls} />;
-    case 'keyboard':
-      return <Keyboard className={cls} />;
+    case 'restroom':
+      return <Bath className={cls} />;
   }
 }
 
@@ -173,9 +173,7 @@ export function CommunicationTile({
             largeMode ? 'text-sm xl:text-base' : 'text-xs xl:text-sm'
           }`}
         >
-          {item.isKeyboard
-            ? 'Mở bàn phím tiếng Việt điều khiển bằng mắt'
-            : `“${item.spokenText}”`}
+          “{item.spokenText}”
         </p>
       </div>
 

@@ -12,8 +12,7 @@ export interface PhraseItem {
   spokenText: string;
   subtitle: string;
   accent: PhraseAccent;
-  icon: 'water' | 'pain' | 'help' | 'hungry' | 'family' | 'keyboard';
-  isKeyboard?: boolean;
+  icon: 'water' | 'pain' | 'help' | 'hungry' | 'family' | 'restroom';
   priority?: boolean;
 }
 

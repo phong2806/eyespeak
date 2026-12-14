@@ -286,10 +286,11 @@ export function VietnameseKeyboardModal({
             <div className="mb-0.5 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#0B1F3A] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#00C2FF]">
                 <Sparkles className="h-3 w-3" />
-                Bàn phím Smart Gaze
+                Bàn phím mở rộng
               </span>
               <span className="text-[11px] font-semibold text-slate-500">
-                Giữ nhìn {(dwellTimeMs / 1000).toFixed(1)}s trên phím để chọn
+                Tính năng mở rộng (khuyên dùng với Demo / cảm biến hồng ngoại) • Giữ nhìn{' '}
+                {(dwellTimeMs / 1000).toFixed(1)}s
               </span>
               {lastSpokenFeedback && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#13A67B]/15 px-2 py-0.5 text-[11px] font-bold text-[#0E7E5D]">

@@ -3,6 +3,7 @@ import {
   Crosshair,
   Eye,
   Grid2X2,
+  Keyboard,
   LayoutGrid,
   MousePointerClick,
   PauseCircle,
@@ -15,10 +16,12 @@ interface TopNavBarProps {
   status: TrackingStatus;
   layout: BoardLayout;
   isDemoMode: boolean;
+  isKeyboardOpen: boolean;
   onGoHome: () => void;
   onOpenCalibration: () => void;
   onTogglePause: () => void;
   onToggleLayout: () => void;
+  onToggleKeyboard: () => void;
   onOpenSettings: () => void;
   onOpenMetrics: () => void;
   onToggleDemoMode: () => void;
@@ -49,10 +52,12 @@ export function TopNavBar({
   status,
   layout,
   isDemoMode,
+  isKeyboardOpen,
   onGoHome,
   onOpenCalibration,
   onTogglePause,
   onToggleLayout,
+  onToggleKeyboard,
   onOpenSettings,
   onOpenMetrics,
   onToggleDemoMode,
@@ -148,6 +153,21 @@ export function TopNavBar({
                 <span className="hidden 2xl:inline">Tạm dừng mắt</span>
               </>
             )}
+          </button>
+
+          {/* Extension Vietnamese Keyboard button (kept off main gaze grid for webcam precision) */}
+          <button
+            type="button"
+            onClick={onToggleKeyboard}
+            title="Mở Bàn phím tiếng Việt (Tính năng mở rộng cho chế độ Demo / cảm biến hồng ngoại)"
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-bold transition xl:px-3 ${
+              isKeyboardOpen
+                ? 'border-[#00C2FF]/75 bg-[#00C2FF]/22 text-sky-100'
+                : 'border-white/15 bg-white/10 text-white hover:bg-white/15'
+            }`}
+          >
+            <Keyboard className="h-3.5 w-3.5 shrink-0 text-[#00C2FF]" />
+            <span>Bàn phím</span>
           </button>
 
           <button

@@ -310,3 +310,17 @@ eyespeak/
 ### 2. Kết quả Build & Triển khai
 - `npm run build` (`tsc -b && vite build`): **0 lỗi TypeScript & CSS** (`1.646 modules`, `3.11s`).
 - Đã push lên GitHub `main` và deploy lại bản hoàn thiện lên **https://eyespeak.pages.dev**.
+
+---
+
+## Vòng 8 — Tối ưu hóa 6 ô nhu cầu thiết yếu cho Webcam phổ thông ("Đi vệ sinh") & Tách Bàn phím sang tính năng mở rộng
+
+- **Thời gian:** 2026-12-14, 13:27 – 13:30 (UTC+7)
+- **Phát hiện thực nghiệm & Cơ sở thiết kế:**
+  - Qua kiểm thử thực tế với webcam RGB tích hợp trên laptop (sai số tự nhiên ~`120–200px`), các ô giao tiếp kích thước lớn (bố cục 4 ô hoặc 6 ô) cho độ chính xác chọn cao và ổn định, trong khi bàn phím nhiều phím nhỏ khó điều khiển bằng webcam phổ thông (phù hợp hơn với cảm biến theo dõi mắt hồng ngoại chuyên dụng hoặc chế độ Demo).
+  - Nhu cầu *"Tôi cần đi vệ sinh"* là một trong 6 nhu cầu sinh lý cấp thiết nhất hằng ngày của bệnh nhân nằm liệt giường.
+- **Cập nhật đã triển khai (Phương án 1):**
+  - Đổi **ô thứ 6 trên lưới chính** (`src/data/phrases.ts`, `src/types.ts`, `src/components/CommunicationTile.tsx`) thành **"Đi vệ sinh"** → phát câu *"Tôi cần đi vệ sinh, hãy giúp tôi."* (icon `Bath`, độ tương phản cao). Cả 6/6 ô trên màn hình chính giờ đây đều là câu thoại thiết yếu cỡ lớn.
+  - Chuyển nút mở **Bàn phím tiếng Việt** thành nút gọn nhẹ **"Bàn phím"** trên thanh điều hướng trên cùng (`src/components/TopNavBar.tsx`, `src/components/CommunicationBoard.tsx`) và ghi chú minh bạch *"Tính năng mở rộng (khuyên dùng với Demo / cảm biến hồng ngoại)"* trong `src/components/VietnameseKeyboardModal.tsx`.
+  - Cập nhật nhãn phân trang chế độ 4 ô lớn từ *"Trang 2 (Bàn phím)"* sang *"Trang 2 (Thêm)"*.
+- **Kết quả:** `npm run build` (`tsc -b && vite build`) đạt `0` lỗi (`1.646 modules`, `2.99s`), đã đẩy lên GitHub `main` và deploy trực tiếp lên **https://eyespeak.pages.dev**.

@@ -46,12 +46,12 @@ export const COMMUNICATION_PHRASES: PhraseItem[] = [
     priority: true,
   },
   {
-    id: 'keyboard',
-    label: 'Bàn phím',
-    spokenText: '',
-    subtitle: 'Soạn câu tiếng Việt',
+    id: 'restroom',
+    label: 'Đi vệ sinh',
+    spokenText: 'Tôi cần đi vệ sinh, hãy giúp tôi.',
+    subtitle: 'Vệ sinh cá nhân',
     accent: 'cyan',
-    icon: 'keyboard',
-    isKeyboard: true,
+    icon: 'restroom',
+    priority: true,
   },
 ];
